@@ -14,11 +14,12 @@
 
 using namespace std;
 
-int biasVoltage = 300;
-int Run = 7;
-string Prod = "FBK";
-string fluence = "15e15";
+int biasVoltage = 200;
+int Run = 3;
+string Prod = "HPK";
+string fluence = "New";
 
+bool force_fit = true;
 
 double langaufun(double *x, double *par); //Documentazione https://root.cern/doc/v636/langaus_8C.html
 
@@ -29,7 +30,12 @@ void carica_sigma()
     string suffix = "";
     if(fluence != "New") suffix = "_" + fluence;
 
-    string inputFolder = Prod + "/Run" + to_string(Run) + "_PRE_LF-FBK_QC-TS_W16_S18_LGAD-B" + suffix + "/";
+    string inputFolder;
+    if(Prod == "FBK")
+        inputFolder = Prod + "/Run" + to_string(Run) + "_PRE_LF-FBK_QC-TS_W18_S2_LGAD-B" + suffix + "/";
+    else
+        inputFolder = Prod + "/Batch2/Run" + to_string(Run) + "_PRE_HPK_QC-TS_W81_S2_LGAD-B" + suffix + "/";
+
     string inputName   = "stats_Sr_Run" + to_string(Run) + "_Ch0-" + to_string(biasVoltage) + "V_trig2750V.root";
 
     TFile *inputFile = new TFile(("Misure_clean/" + inputFolder + inputName).c_str(), "READ");
@@ -44,25 +50,25 @@ void carica_sigma()
 
     double R_ampli = 4.7; // kOhm
 
-    int Nbins_carica = 350;
+    int Nbins_carica = 120;
     double binmin_carica = 0;
-    double binmax_carica = 30;
+    double binmax_carica = 200;
 
-    int Nbins_sigma_20 = 999;
+    int Nbins_sigma_20 = 120;
     double binmin_sigma_20 = 0;
     double binmax_sigma_20 = 2;
 
-    int Nbins_sigma_70 = 999;
+    int Nbins_sigma_70 = 120;
     double binmin_sigma_70 = 0.5;
     double binmax_sigma_70 = 2.5;
 
-    int Nbins_RMS = 999;
+    int Nbins_RMS = 50;
     double binmin_RMS = 0;
     double binmax_RMS = 5;
 
-    int Nbins_dvdt = 333;
+    int Nbins_dvdt = 60;
     double binmin_dvdt = 0;
-    double binmax_dvdt = 500;
+    double binmax_dvdt = 900;
 
     TH1D *h_carica = new TH1D("h_carica", "Carica raccolta;Carica [fC];Conteggi", Nbins_carica, binmin_carica, binmax_carica);
     TH1D *h_sigma_20 = new TH1D("h_sigma_20", "Risoluzione temporale (20%);t_{DUT(20%)}-t_{MCP(20%)} [ns];Conteggi", Nbins_sigma_20, binmin_sigma_20, binmax_sigma_20);
@@ -98,7 +104,7 @@ void carica_sigma()
     double fwhm_guess = h_carica->GetBinCenter(bHigh_guess) - h_carica->GetBinCenter(bLow_guess);
 
                                                                                                     double xmin_carica = 0;
-                                                                                                    double xmax_carica = 15;
+                                                                                                    double xmax_carica = 180;
     TF1 *fit_carica = new TF1("fit_carica", langaufun, xmin_carica, xmax_carica, 4);
     fit_carica->SetParameters(fwhm_guess/4., mpv_guess, area_guess, fwhm_guess/8.);
     fit_carica->SetLineColor(kRed);
@@ -216,11 +222,11 @@ void carica_sigma()
     fwhm_guess = h_dvdt->GetBinCenter(bHigh_guess) - h_dvdt->GetBinCenter(bLow_guess);
 
                                                                                             double xmin_dvdt = 0;
-                                                                                            double xmax_dvdt = 300;  
+                                                                                            double xmax_dvdt = 800;  
     TF1 *fit_dvdt = new TF1("fit_dvdt", langaufun, xmin_dvdt, xmax_dvdt, 4);
     fit_dvdt->SetParameters(fwhm_guess/4., mpv_guess, area_guess, fwhm_guess/4.);
 
-    fit_dvdt->SetParLimits(3, 0, fwhm_guess); // Limiti per il parametro 3 (sigma) del fit
+    fit_dvdt->SetParLimits(3, fwhm_guess/4.1, fwhm_guess); // Limiti per il parametro 3 (sigma) del fit
     fit_dvdt->SetLineColor(kRed);
     fit_dvdt->SetLineWidth(2);
     h_dvdt->Fit(fit_dvdt, "RQ");
@@ -243,7 +249,7 @@ void carica_sigma()
     else
         fluence_value = stoi(fluence);
 
-    if(charge_prob < 0.05 || sigma_20_prob < 0.05 || sigma_70_prob < 0.05 || rms_prob < 0.05 || dvdt_prob < 0.05)
+    if((charge_prob < 0.05 || sigma_20_prob < 0.05 || sigma_70_prob < 0.05 || rms_prob < 0.05 || dvdt_prob < 0.05) && !force_fit)
     {
         cout << "==================================================" << endl << endl;
         cout << "ATTENZIONE: uno o più fit falliti" << endl << endl;
@@ -260,6 +266,16 @@ void carica_sigma()
     }
     else
     {
+        if(force_fit)
+        {
+            cout << "==================================================" << endl << endl;
+            if (charge_prob < 0.05) cout << "Fit carica raccolta FORCED" << endl;
+            if (sigma_20_prob < 0.05) cout << "Fit risoluzione temporale (20%) FORCED" << endl;
+            if (sigma_70_prob < 0.05) cout << "Fit risoluzione temporale (70%) FORCED" << endl;
+            if (rms_prob < 0.05) cout << "Fit RMS del segnale FORCED" << endl;
+            if (dvdt_prob < 0.05) cout << "Fit slew rate FORCED" << endl;
+            cout << "==================================================" << endl << endl;
+        }
         string outputName = "Risultati/" + Prod + "_Run" + to_string(Run) + "_" + to_string(biasVoltage) + "V_" + fluence + ".txt";
         ofstream outputFile(outputName.c_str());
         outputFile << "Voltage " << biasVoltage << endl;

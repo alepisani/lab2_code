@@ -20,18 +20,18 @@ using namespace std;
 
 void analisi_tree()
 {
-    double pmax_thr = 12;
+    double pmax_thr = 10;
 
 
     gStyle->SetOptStat(0);
-    int biasVoltage = 600;
+    int biasVoltage = 575;
     int Nsigma = 3;
 
     int nBins_pmax = 801;
     double binmax_pmax = 200.5;
 
-    string inputFolder = "FBK/Run4_PRE_LF-FBK_QC-TS_W16_S52_LGAD-B/";
-    string inputName   = "stats_Sr_Run4_Ch0-" + to_string(biasVoltage) + "V_trig2750V.root";
+    string inputFolder = "FBK/Run12_PRE_LF-FBK_QC-TS_W16_S9_LGAD-B_15e15/";
+    string inputName   = "stats_Sr_Run12_Ch0-" + to_string(biasVoltage) + "V_trig2750V.root";
 
     TFile *inputFile = new TFile(("Misure/" + inputFolder + inputName).c_str(), "READ");
     TTree *tree = (TTree*)inputFile->Get("Analysis");
@@ -83,7 +83,7 @@ void analisi_tree()
     h_tmax->Draw();
 
     TF1 *fit_tmax = new TF1("fit_tmax", "gaus(0)+pol0(3)", 0, 2.2);
-    fit_tmax->SetParameters(300,0.8,0.1,40);
+    fit_tmax->SetParameters(300,1.3,0.1,40);
     fit_tmax->SetParLimits(2, 0, 100);
     fit_tmax->SetNpx(400);
     fit_tmax->SetLineColor(kBlack);
@@ -181,7 +181,7 @@ void analisi_tree()
     c1->cd(2);
     fit_tmax->Draw("SAME");
 
-    TFile *outputFile = new TFile(("Misure_clean/" + inputFolder + inputName).c_str(), "RECREATE");
+    TFile *outputFile = new TFile(("Misure_temp/" + inputFolder + inputName).c_str(), "RECREATE");
     TTree *outputTree = new TTree("Analysis", "Analysis");
 
     double out_pmax_clean, out_tmax_clean, out_area_new_clean, out_dvdt_clean, out_cfd20_DUT_clean, out_cfd70_DUT_clean, out_cfd80_DUT_clean, out_cfd20_MCP_clean, out_rms_clean;
