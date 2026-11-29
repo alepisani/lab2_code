@@ -14,10 +14,10 @@
 
 using namespace std;
 
-int biasVoltage = 130;
-int Run = 4;
+int biasVoltage = 300;
+int Run = 7;
 string Prod = "FBK";
-string fluence = "New";
+string fluence = "15e15";
 
 
 double langaufun(double *x, double *par); //Documentazione https://root.cern/doc/v636/langaus_8C.html
@@ -29,7 +29,7 @@ void carica_sigma()
     string suffix = "";
     if(fluence != "New") suffix = "_" + fluence;
 
-    string inputFolder = Prod + "/Run" + to_string(Run) + "_PRE_LF-FBK_QC-TS_W16_S52_LGAD-B" + suffix + "/";
+    string inputFolder = Prod + "/Run" + to_string(Run) + "_PRE_LF-FBK_QC-TS_W16_S18_LGAD-B" + suffix + "/";
     string inputName   = "stats_Sr_Run" + to_string(Run) + "_Ch0-" + to_string(biasVoltage) + "V_trig2750V.root";
 
     TFile *inputFile = new TFile(("Misure_clean/" + inputFolder + inputName).c_str(), "READ");
@@ -44,25 +44,25 @@ void carica_sigma()
 
     double R_ampli = 4.7; // kOhm
 
-    int Nbins_carica = 200;
+    int Nbins_carica = 350;
     double binmin_carica = 0;
-    double binmax_carica = 70;
+    double binmax_carica = 30;
 
-    int Nbins_sigma_20 = 150;
+    int Nbins_sigma_20 = 999;
     double binmin_sigma_20 = 0;
     double binmax_sigma_20 = 2;
 
-    int Nbins_sigma_70 = 120;
-    double binmin_sigma_70 = 0;
-    double binmax_sigma_70 = 3;
+    int Nbins_sigma_70 = 999;
+    double binmin_sigma_70 = 0.5;
+    double binmax_sigma_70 = 2.5;
 
-    int Nbins_RMS = 100;
+    int Nbins_RMS = 999;
     double binmin_RMS = 0;
     double binmax_RMS = 5;
 
-    int Nbins_dvdt = 80;
+    int Nbins_dvdt = 333;
     double binmin_dvdt = 0;
-    double binmax_dvdt = 400;
+    double binmax_dvdt = 500;
 
     TH1D *h_carica = new TH1D("h_carica", "Carica raccolta;Carica [fC];Conteggi", Nbins_carica, binmin_carica, binmax_carica);
     TH1D *h_sigma_20 = new TH1D("h_sigma_20", "Risoluzione temporale (20%);t_{DUT(20%)}-t_{MCP(20%)} [ns];Conteggi", Nbins_sigma_20, binmin_sigma_20, binmax_sigma_20);
@@ -82,7 +82,10 @@ void carica_sigma()
         h_dvdt->Fill(tree_dvdt);
     }
 
-    TCanvas *c1 = new TCanvas("c1", "Carica raccolta", 900, 800);
+    TCanvas *c1 = new TCanvas("c1", "Carica raccolta", 1800, 1600);
+    c1->Divide(2, 2);
+
+    c1->cd(1);
     h_carica->SetLineColor(kBlue);
     h_carica->SetLineWidth(2);
     h_carica->SetFillColorAlpha(kBlue, 0.3);
@@ -95,7 +98,7 @@ void carica_sigma()
     double fwhm_guess = h_carica->GetBinCenter(bHigh_guess) - h_carica->GetBinCenter(bLow_guess);
 
                                                                                                     double xmin_carica = 0;
-                                                                                                    double xmax_carica = 70;
+                                                                                                    double xmax_carica = 15;
     TF1 *fit_carica = new TF1("fit_carica", langaufun, xmin_carica, xmax_carica, 4);
     fit_carica->SetParameters(fwhm_guess/4., mpv_guess, area_guess, fwhm_guess/8.);
     fit_carica->SetLineColor(kRed);
@@ -115,10 +118,7 @@ void carica_sigma()
     cout << "   p-value = " << charge_prob << endl;
 
 
-    TCanvas *c2 = new TCanvas("c2", "Risoluzione temporale", 1800, 800);
-    c2->Divide(2, 1);
-
-    c2->cd(1);
+    c1->cd(3);
     h_sigma_20->SetLineColor(kBlue);
     h_sigma_20->SetLineWidth(2);
     h_sigma_20->SetFillColorAlpha(kBlue, 0.3);
@@ -127,7 +127,7 @@ void carica_sigma()
     double mean_guess = h_sigma_20->GetMean();
     double sigma_guess = h_sigma_20->GetRMS();
 
-                                                                                            double xmin_sigma_20 = 0.6;
+                                                                                            double xmin_sigma_20 = 0;
                                                                                             double xmax_sigma_20 = 1.4;
     TF1 *fit_sigma_20 = new TF1("fit_sigma_20", "gaus", xmin_sigma_20, xmax_sigma_20);
     fit_sigma_20->SetParameters(norm_guess, mean_guess, sigma_guess);
@@ -146,7 +146,7 @@ void carica_sigma()
     cout << "   Sigma error = " << sigma_20_err << " ns" << endl;
     cout << "   p-value = " << sigma_20_prob << endl;
 
-    c2->cd(2);
+    c1->cd(4);
     h_sigma_70->SetLineColor(kBlue);
     h_sigma_70->SetLineWidth(2);
     h_sigma_70->SetFillColorAlpha(kBlue, 0.3);
@@ -155,8 +155,8 @@ void carica_sigma()
     mean_guess = h_sigma_70->GetMean();
     sigma_guess = h_sigma_70->GetRMS();
 
-                                                                                            double xmin_sigma_70 = 0;
-                                                                                            double xmax_sigma_70 = 3;  
+                                                                                            double xmin_sigma_70 = 0.5;
+                                                                                            double xmax_sigma_70 = 1.8;  
     TF1 *fit_sigma_70 = new TF1("fit_sigma_70", "gaus", xmin_sigma_70, xmax_sigma_70);
     fit_sigma_70->SetParameters(norm_guess, mean_guess, sigma_guess);
     fit_sigma_70->SetLineColor(kRed);
@@ -174,7 +174,7 @@ void carica_sigma()
     cout << "   Sigma error = " << sigma_70_err << " ns" << endl;
     cout << "   p-value = " << sigma_70_prob << endl;
 
-    TCanvas *c3 = new TCanvas("c3", "RMS", 900, 800);
+    c1->cd(2);
     h_RMS->SetLineColor(kBlue);
     h_RMS->SetLineWidth(2);
     h_RMS->SetFillColorAlpha(kBlue, 0.3);
@@ -216,9 +216,11 @@ void carica_sigma()
     fwhm_guess = h_dvdt->GetBinCenter(bHigh_guess) - h_dvdt->GetBinCenter(bLow_guess);
 
                                                                                             double xmin_dvdt = 0;
-                                                                                            double xmax_dvdt = 400;  
+                                                                                            double xmax_dvdt = 300;  
     TF1 *fit_dvdt = new TF1("fit_dvdt", langaufun, xmin_dvdt, xmax_dvdt, 4);
-    fit_dvdt->SetParameters(fwhm_guess/4., mpv_guess, area_guess, fwhm_guess/8.);
+    fit_dvdt->SetParameters(fwhm_guess/4., mpv_guess, area_guess, fwhm_guess/4.);
+
+    fit_dvdt->SetParLimits(3, 0, fwhm_guess); // Limiti per il parametro 3 (sigma) del fit
     fit_dvdt->SetLineColor(kRed);
     fit_dvdt->SetLineWidth(2);
     h_dvdt->Fit(fit_dvdt, "RQ");
@@ -245,8 +247,13 @@ void carica_sigma()
     {
         cout << "==================================================" << endl << endl;
         cout << "ATTENZIONE: uno o più fit falliti" << endl << endl;
+        if (charge_prob < 0.05) cout << "Fit carica raccolta fallito" << endl;
+        if (sigma_20_prob < 0.05) cout << "Fit risoluzione temporale (20%) fallito" << endl;
+        if (sigma_70_prob < 0.05) cout << "Fit risoluzione temporale (70%) fallito" << endl;
+        if (rms_prob < 0.05) cout << "Fit RMS del segnale fallito" << endl;
+        if (dvdt_prob < 0.05) cout << "Fit slew rate fallito" << endl;
         cout << "==================================================" << endl << endl;
-        string outputName = "Risultati/" + Prod + "_Run" + to_string(Run) + "_" + to_string(biasVoltage) + "V_" + fluence + "VALORI_MANCANTI.txt";
+        string outputName = "Risultati/Failed/" + Prod + "_Run" + to_string(Run) + "_" + to_string(biasVoltage) + "V_" + fluence + "VALORI_MANCANTI.txt";
         ofstream outputFile(outputName.c_str());
         outputFile << "Fit falliti" << endl;
         outputFile.close();
