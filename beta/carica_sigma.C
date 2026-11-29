@@ -14,10 +14,10 @@
 
 using namespace std;
 
-int biasVoltage = 200;
-int Run = 3;
+int biasVoltage = 600;
+int Run = 18;
 string Prod = "HPK";
-string fluence = "New";
+string fluence = "1e15";
 
 bool force_fit = true;
 
@@ -32,9 +32,9 @@ void carica_sigma()
 
     string inputFolder;
     if(Prod == "FBK")
-        inputFolder = Prod + "/Run" + to_string(Run) + "_PRE_LF-FBK_QC-TS_W18_S2_LGAD-B" + suffix + "/";
+        inputFolder = Prod + "/Run" + to_string(Run) + "_PRE_LF-FBK_QC-TS_W16_S25_LGAD-B" + suffix + "/";
     else
-        inputFolder = Prod + "/Batch2/Run" + to_string(Run) + "_PRE_HPK_QC-TS_W81_S2_LGAD-B" + suffix + "/";
+        inputFolder = Prod + "/Batch2/Run" + to_string(Run) + "_PRE_HPK_QC-TS_W82_S5_LGAD-B" + suffix + "/";
 
     string inputName   = "stats_Sr_Run" + to_string(Run) + "_Ch0-" + to_string(biasVoltage) + "V_trig2750V.root";
 
@@ -50,25 +50,25 @@ void carica_sigma()
 
     double R_ampli = 4.7; // kOhm
 
-    int Nbins_carica = 120;
+    int Nbins_carica = 200;
     double binmin_carica = 0;
-    double binmax_carica = 200;
+    double binmax_carica = 40;
 
-    int Nbins_sigma_20 = 120;
+    int Nbins_sigma_20 = 200;
     double binmin_sigma_20 = 0;
     double binmax_sigma_20 = 2;
 
-    int Nbins_sigma_70 = 120;
-    double binmin_sigma_70 = 0.5;
+    int Nbins_sigma_70 = 200;
+    double binmin_sigma_70 = 0;
     double binmax_sigma_70 = 2.5;
 
-    int Nbins_RMS = 50;
+    int Nbins_RMS = 200;
     double binmin_RMS = 0;
-    double binmax_RMS = 5;
+    double binmax_RMS = 9;
 
-    int Nbins_dvdt = 60;
+    int Nbins_dvdt = 177;
     double binmin_dvdt = 0;
-    double binmax_dvdt = 900;
+    double binmax_dvdt = 600;
 
     TH1D *h_carica = new TH1D("h_carica", "Carica raccolta;Carica [fC];Conteggi", Nbins_carica, binmin_carica, binmax_carica);
     TH1D *h_sigma_20 = new TH1D("h_sigma_20", "Risoluzione temporale (20%);t_{DUT(20%)}-t_{MCP(20%)} [ns];Conteggi", Nbins_sigma_20, binmin_sigma_20, binmax_sigma_20);
@@ -161,8 +161,8 @@ void carica_sigma()
     mean_guess = h_sigma_70->GetMean();
     sigma_guess = h_sigma_70->GetRMS();
 
-                                                                                            double xmin_sigma_70 = 0.5;
-                                                                                            double xmax_sigma_70 = 1.8;  
+                                                                                            double xmin_sigma_70 = 0;
+                                                                                            double xmax_sigma_70 = 1.4;  
     TF1 *fit_sigma_70 = new TF1("fit_sigma_70", "gaus", xmin_sigma_70, xmax_sigma_70);
     fit_sigma_70->SetParameters(norm_guess, mean_guess, sigma_guess);
     fit_sigma_70->SetLineColor(kRed);
@@ -190,7 +190,7 @@ void carica_sigma()
     sigma_guess = h_RMS->GetRMS();
 
                                                                                             double xmin_RMS = 1;
-                                                                                            double xmax_RMS = 4;  
+                                                                                            double xmax_RMS = 8;  
     TF1 *fit_RMS = new TF1("fit_RMS", "gaus", xmin_RMS, xmax_RMS);
     fit_RMS->SetParameters(norm_guess, mean_guess, sigma_guess);
     fit_RMS->SetLineColor(kRed);
@@ -226,7 +226,7 @@ void carica_sigma()
     TF1 *fit_dvdt = new TF1("fit_dvdt", langaufun, xmin_dvdt, xmax_dvdt, 4);
     fit_dvdt->SetParameters(fwhm_guess/4., mpv_guess, area_guess, fwhm_guess/4.);
 
-    fit_dvdt->SetParLimits(3, fwhm_guess/4.1, fwhm_guess); // Limiti per il parametro 3 (sigma) del fit
+    //fit_dvdt->SetParLimits(3, fwhm_guess/4, fwhm_guess); // Limiti per il parametro 3 (sigma) del fit
     fit_dvdt->SetLineColor(kRed);
     fit_dvdt->SetLineWidth(2);
     h_dvdt->Fit(fit_dvdt, "RQ");
