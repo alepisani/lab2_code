@@ -14,10 +14,10 @@
 
 using namespace std;
 
-int biasVoltage = 300;
-int Run = 14;
-string Prod = "HPK";
-string fluence = "15e15";
+int biasVoltage = 500;
+int Run = 16;
+string Prod = "FBK";
+string fluence = "1e15";
 
 bool force_fit = true;
 
@@ -32,7 +32,7 @@ void carica_sigma()
 
     string inputFolder;
     if(Prod == "FBK")
-        inputFolder = Prod + "/Run" + to_string(Run) + "_PRE_LF-FBK_QC-TS_W16_S9_LGAD-B" + suffix + "/";
+        inputFolder = Prod + "/Run" + to_string(Run) + "_PRE_LF-FBK_QC-TS_W16_S25_LGAD-B" + suffix + "/";
     else
         inputFolder = Prod + "/Batch2/Run" + to_string(Run) + "_PRE_HPK_QC-TS_W82_S2_LGAD-B" + suffix + "/";
 
@@ -133,8 +133,8 @@ void carica_sigma()
     double mean_guess = h_sigma_20->GetMean();
     double sigma_guess = h_sigma_20->GetRMS();
 
-                                                                                            double xmin_sigma_20 = 0.35;
-                                                                                            double xmax_sigma_20 = 0.66;
+                                                                                            double xmin_sigma_20 = 0.3;
+                                                                                            double xmax_sigma_20 = 1.5;
     TF1 *fit_sigma_20 = new TF1("fit_sigma_20", "gaus", xmin_sigma_20, xmax_sigma_20);
     fit_sigma_20->SetParameters(norm_guess, mean_guess, sigma_guess);
     fit_sigma_20->SetLineColor(kRed);
@@ -161,8 +161,8 @@ void carica_sigma()
     mean_guess = h_sigma_70->GetMean();
     sigma_guess = h_sigma_70->GetRMS();
 
-                                                                                            double xmin_sigma_70 = 0;
-                                                                                            double xmax_sigma_70 = 0.95;  
+                                                                                            double xmin_sigma_70 = 0.5;
+                                                                                            double xmax_sigma_70 = 2;  
     TF1 *fit_sigma_70 = new TF1("fit_sigma_70", "gaus", xmin_sigma_70, xmax_sigma_70);
     fit_sigma_70->SetParameters(norm_guess, mean_guess, sigma_guess);
     fit_sigma_70->SetLineColor(kRed);
