@@ -14,10 +14,10 @@
 
 using namespace std;
 
-int biasVoltage = 600;
-int Run = 18;
+int biasVoltage = 300;
+int Run = 14;
 string Prod = "HPK";
-string fluence = "1e15";
+string fluence = "15e15";
 
 bool force_fit = true;
 
@@ -32,9 +32,9 @@ void carica_sigma()
 
     string inputFolder;
     if(Prod == "FBK")
-        inputFolder = Prod + "/Run" + to_string(Run) + "_PRE_LF-FBK_QC-TS_W16_S25_LGAD-B" + suffix + "/";
+        inputFolder = Prod + "/Run" + to_string(Run) + "_PRE_LF-FBK_QC-TS_W16_S9_LGAD-B" + suffix + "/";
     else
-        inputFolder = Prod + "/Batch2/Run" + to_string(Run) + "_PRE_HPK_QC-TS_W82_S5_LGAD-B" + suffix + "/";
+        inputFolder = Prod + "/Batch2/Run" + to_string(Run) + "_PRE_HPK_QC-TS_W82_S2_LGAD-B" + suffix + "/";
 
     string inputName   = "stats_Sr_Run" + to_string(Run) + "_Ch0-" + to_string(biasVoltage) + "V_trig2750V.root";
 
@@ -50,7 +50,7 @@ void carica_sigma()
 
     double R_ampli = 4.7; // kOhm
 
-    int Nbins_carica = 200;
+    int Nbins_carica = 500;
     double binmin_carica = 0;
     double binmax_carica = 40;
 
@@ -103,13 +103,13 @@ void carica_sigma()
     int bHigh_guess = h_carica->FindLastBinAbove(hmax_guess/2.);
     double fwhm_guess = h_carica->GetBinCenter(bHigh_guess) - h_carica->GetBinCenter(bLow_guess);
 
-                                                                                                    double xmin_carica = 0;
+                                                                                                    double xmin_carica = 0.55;
                                                                                                     double xmax_carica = 180;
     TF1 *fit_carica = new TF1("fit_carica", langaufun, xmin_carica, xmax_carica, 4);
     fit_carica->SetParameters(fwhm_guess/4., mpv_guess, area_guess, fwhm_guess/8.);
     fit_carica->SetLineColor(kRed);
     fit_carica->SetLineWidth(2);
-    fit_carica->SetNpx(500);
+    fit_carica->SetNpx(800);
     h_carica->Fit(fit_carica, "RQ");
     fit_carica->Draw("same");
 
@@ -133,8 +133,8 @@ void carica_sigma()
     double mean_guess = h_sigma_20->GetMean();
     double sigma_guess = h_sigma_20->GetRMS();
 
-                                                                                            double xmin_sigma_20 = 0;
-                                                                                            double xmax_sigma_20 = 1.4;
+                                                                                            double xmin_sigma_20 = 0.35;
+                                                                                            double xmax_sigma_20 = 0.66;
     TF1 *fit_sigma_20 = new TF1("fit_sigma_20", "gaus", xmin_sigma_20, xmax_sigma_20);
     fit_sigma_20->SetParameters(norm_guess, mean_guess, sigma_guess);
     fit_sigma_20->SetLineColor(kRed);
@@ -162,7 +162,7 @@ void carica_sigma()
     sigma_guess = h_sigma_70->GetRMS();
 
                                                                                             double xmin_sigma_70 = 0;
-                                                                                            double xmax_sigma_70 = 1.4;  
+                                                                                            double xmax_sigma_70 = 0.95;  
     TF1 *fit_sigma_70 = new TF1("fit_sigma_70", "gaus", xmin_sigma_70, xmax_sigma_70);
     fit_sigma_70->SetParameters(norm_guess, mean_guess, sigma_guess);
     fit_sigma_70->SetLineColor(kRed);
@@ -222,11 +222,12 @@ void carica_sigma()
     fwhm_guess = h_dvdt->GetBinCenter(bHigh_guess) - h_dvdt->GetBinCenter(bLow_guess);
 
                                                                                             double xmin_dvdt = 0;
-                                                                                            double xmax_dvdt = 800;  
+                                                                                            double xmax_dvdt = 500;  
     TF1 *fit_dvdt = new TF1("fit_dvdt", langaufun, xmin_dvdt, xmax_dvdt, 4);
     fit_dvdt->SetParameters(fwhm_guess/4., mpv_guess, area_guess, fwhm_guess/4.);
 
     //fit_dvdt->SetParLimits(3, fwhm_guess/4, fwhm_guess); // Limiti per il parametro 3 (sigma) del fit
+    fit_dvdt->SetParLimits(0,0,1000);
     fit_dvdt->SetLineColor(kRed);
     fit_dvdt->SetLineWidth(2);
     h_dvdt->Fit(fit_dvdt, "RQ");
