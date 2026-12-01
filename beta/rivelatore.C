@@ -5,25 +5,28 @@
 
 #include <TH1D.h>
 #include <TCanvas.h>
+#include <TFile.h>
+#include <TGraph.h>
 #include <TGraphErrors.h>
 #include <TF1.h>
 #include <TMultiGraph.h>
 #include <TStyle.h>
 #include <TLegend.h>
 
+double sigmaMCP = 15.;
+double sigmaMCPErr = 1.;
+
 using namespace std;
 
 void rivelatore()
 {
-    double sigmaMCP = 15.;
-    double sigmaMCPErr = 1.;
 
     vector<double> Vbias;
     vector<string> Vbias_str;
     
-    string fluence = "New";
-    string Prod = "FBK";
-    int Run = 5;
+    string fluence = "15e15";
+    string Prod = "HPK";
+    int Run = 19;
 
     if(Prod == "FBK")
     {
@@ -112,9 +115,9 @@ void rivelatore()
 
     for(int i=0;i<Vbias.size();i++)
     {
-        string filename = "Risultati/" + Prod + "_Run" + to_string(Run) + "_" + Vbias_str[i] + "V_" + fluence + ".txt";
+        string filename = "Risultati/" + Prod + "_Run" + to_string(Run) + "_" + Vbias_str[i] + "V_" + fluence;
 
-        ifstream file(filename);
+        ifstream file(Form("%s.txt", filename.c_str()));
         if(!file.is_open())
         {
             cerr << "Error opening file: " << filename << endl;
@@ -175,16 +178,104 @@ void rivelatore()
 
     TCanvas *c1 = new TCanvas("c1","c1",1200,800);
     TGraphErrors *gCharge = new TGraphErrors(Vbias.size(), &Vbias[0], &Charge[0], nullptr, &ChargeErr[0]);
+    gCharge->SetName("gCharge");
     gCharge->SetTitle(Form("Charge vs Vbias #left(#Phi = %s n_{eq}/cm^{2}#right);Vbias [V];Charge [fC]", fluenceprint.c_str()));
     gCharge->SetMarkerStyle(20);
-    gCharge->SetMarkerColor(kBlue);
-    gCharge->SetLineColor(kBlue);
+    gCharge->SetMarkerColor(kBlack);
+    gCharge->SetLineColor(kBlack);
     gCharge->Draw("AP");
 
     TF1 *fCharge = new TF1("fCharge","pol1 + exp([2]+[3]*x) ",Vbias.front()*0.9,Vbias.back()*1.1);
     fCharge->SetLineWidth(2);
-    fCharge->SetLineColor(kRed);
-    gCharge->Fit(fCharge,"RQ");
+    fCharge->SetLineColor(kBlue);
+    gCharge->Fit(fCharge,"R");
+
+    double V8 = fCharge->GetX(8.,Vbias.front()*0.9,Vbias.back()*1.1);
+    double V15 = fCharge->GetX(15.,Vbias.front()*0.9,Vbias.back()*1.1);
+    double qOp, Vop;
+
+    if(fluence == "New")
+    {
+        cout << "Vbias for 8 fC:        " << V8 << " V" << endl;
+        cout << "Vbias for 15 fC (Vop): " << V15 << " V" << endl;
+        qOp = 15.;
+        Vop = V15;
+    }
+    else
+    {
+        cout << "Vbias for 8 fC (Vop): " << V8 << " V" << endl;
+        cout << "Vbias for 15 fC:      " << V15 << " V" << endl;
+        qOp = 8.;
+        Vop = V8;
+    }  
+    
+    TGraph *gVop = new TGraph(1, &Vop, &qOp);
+    gVop->SetName("gVop");
+    gVop->SetMarkerStyle(29);
+    gVop->SetMarkerColor(kRed);
+    gVop->SetMarkerSize(1.5);
+    gVop->Draw("P SAME");
+
+    TCanvas *c2 = new TCanvas("c2","c2",1200,600);
+    c2->Divide(2,1);
+    c2->cd(1);
+    TGraphErrors *gSigma20DUT = new TGraphErrors(Vbias.size(), &Vbias[0], &Sigma20_DUT[0], nullptr, &Sigma20_DUTErr[0]);
+    gSigma20DUT->SetName("gSigma20DUT");
+    gSigma20DUT->SetTitle(Form("Sigma20 DUT vs Vbias #left(#Phi = %s n_{eq}/cm^{2}#right);Vbias [V];#sigma_{20 DUT} [ps]", fluenceprint.c_str()));
+    gSigma20DUT->SetMarkerStyle(20);
+    gSigma20DUT->SetMarkerColor(kBlack);
+    gSigma20DUT->SetLineColor(kBlack);
+    gSigma20DUT->Draw("AP");
+
+    c2->cd(2);
+    TGraphErrors *gSigma70DUT = new TGraphErrors(Vbias.size(), &Vbias[0], &Sigma70_DUT[0], nullptr, &Sigma70_DUTErr[0]);
+    gSigma70DUT->SetName("gSigma70DUT");
+    gSigma70DUT->SetTitle(Form("Sigma70 DUT vs Vbias #left(#Phi = %s n_{eq}/cm^{2}#right);Vbias [V];#sigma_{70 DUT} [ps]", fluenceprint.c_str()));
+    gSigma70DUT->SetMarkerStyle(20);
+    gSigma70DUT->SetMarkerColor(kBlack);
+    gSigma70DUT->SetLineColor(kBlack);
+    gSigma70DUT->Draw("AP");
+
+    TCanvas *c3 = new TCanvas("c3","c3",1200,800);
+    TGraphErrors *gSigmaJitter = new TGraphErrors(Vbias.size(), &Vbias[0], &SigmaJitter[0], nullptr, &SigmaJitterErr[0]);
+    gSigmaJitter->SetName("gSigmaJitter");
+    gSigmaJitter->SetTitle(Form("SigmaJitter vs Vbias #left(#Phi = %s n_{eq}/cm^{2}#right);Vbias [V];#sigma_{Jitter} [ps]", fluenceprint.c_str()));
+    gSigmaJitter->SetMarkerStyle(20);
+    gSigmaJitter->SetMarkerColor(kBlack);
+    gSigmaJitter->SetLineColor(kBlack);
+    gSigmaJitter->Draw("AP");
+
+    TCanvas *c4 = new TCanvas("c4","c4",1200,600);
+    c4->Divide(2,1);
+    c4->cd(1);
+    TGraphErrors *gSigmaLandau20 = new TGraphErrors(Vbias.size(), &Vbias[0], &SigmaLandau20[0], nullptr, &SigmaLandau20Err[0]);
+    gSigmaLandau20->SetName("gSigmaLandau20");
+    gSigmaLandau20->SetTitle(Form("SigmaLandau20 vs Vbias #left(#Phi = %s n_{eq}/cm^{2}#right);Vbias [V];#sigma_{Landau20} [ps]", fluenceprint.c_str()));
+    gSigmaLandau20->SetMarkerStyle(20);
+    gSigmaLandau20->SetMarkerColor(kBlack);
+    gSigmaLandau20->SetLineColor(kBlack);
+    gSigmaLandau20->Draw("AP");
+
+    c4->cd(2);
+    TGraphErrors *gSigmaLandau70 = new TGraphErrors(Vbias.size(), &Vbias[0], &Sigma70_DUT[0], nullptr, &SigmaLandau70Err[0]);
+    gSigmaLandau70->SetName("gSigmaLandau70");
+    gSigmaLandau70->SetTitle(Form("SigmaLandau70 DUT vs Vbias #left(#Phi = %s n_{eq}/cm^{2}#right);Vbias [V];#sigma_{Landau70} [ps]", fluenceprint.c_str()));
+    gSigmaLandau70->SetMarkerStyle(20);
+    gSigmaLandau70->SetMarkerColor(kBlack);
+    gSigmaLandau70->SetLineColor(kBlack);
+    gSigmaLandau70->Draw("AP");
+
+    string outfilename = "Risultati/" + Prod + "_Run" + to_string(Run) + "_" + fluence;
+    TFile OutputFile(Form("%s.root", outfilename.c_str()), "RECREATE");
+
+    OutputFile.WriteTObject(gCharge);
+    OutputFile.WriteTObject(fCharge);
+    OutputFile.WriteTObject(gVop);
+    OutputFile.WriteTObject(gSigma20DUT);
+    OutputFile.WriteTObject(gSigma70DUT);
+    OutputFile.WriteTObject(gSigmaJitter);
+    OutputFile.WriteTObject(gSigmaLandau20);
+    OutputFile.WriteTObject(gSigmaLandau70);
 
     //Invertire per trovare Vop
 }

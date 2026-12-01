@@ -14,10 +14,10 @@
 
 using namespace std;
 
-int biasVoltage = 500;
-int Run = 16;
+int biasVoltage = 210;
+int Run = 4;
 string Prod = "FBK";
-string fluence = "1e15";
+string fluence = "New";
 
 bool force_fit = true;
 
@@ -32,7 +32,7 @@ void carica_sigma()
 
     string inputFolder;
     if(Prod == "FBK")
-        inputFolder = Prod + "/Run" + to_string(Run) + "_PRE_LF-FBK_QC-TS_W16_S25_LGAD-B" + suffix + "/";
+        inputFolder = Prod + "/Run" + to_string(Run) + "_PRE_LF-FBK_QC-TS_W16_S52_LGAD-B" + suffix + "/";
     else
         inputFolder = Prod + "/Batch2/Run" + to_string(Run) + "_PRE_HPK_QC-TS_W82_S2_LGAD-B" + suffix + "/";
 
@@ -52,7 +52,7 @@ void carica_sigma()
 
     int Nbins_carica = 500;
     double binmin_carica = 0;
-    double binmax_carica = 40;
+    double binmax_carica = 300;
 
     int Nbins_sigma_20 = 200;
     double binmin_sigma_20 = 0;
