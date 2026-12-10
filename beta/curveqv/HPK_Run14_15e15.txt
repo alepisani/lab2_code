@@ -1,0 +1,12 @@
+\hline
+Produttore & HPK\\
+Run & 14\\
+Fluenza [$\text{n}_\text{eq}$/$\unit{\cm^2}$] & $15e15$\\
+\hline
+$p_0$ [fC] & $0.344487 \pm 0.336509$\\
+$p_1$ [fC/V] & $0.00153221 \pm 0.00112752$\\
+$p_2$ [$\ln\left(\text{fC}\right)$] & $-4.76569 \pm 1.15016$\\
+$p_3$ [$\ln\left(\text{fC/V}\right)$] & $0.00870133 \pm 0.00173651$\\
+\hline
+P-value & $0.999489$\\
+\hline

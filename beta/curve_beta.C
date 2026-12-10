@@ -15,7 +15,7 @@ using namespace std;
 
 void curve_beta()
 {
-    string prod = "HPK";
+    string prod = "FBK";
     string fluence[3] = {"New", "1e15", "15e15"};
 
     bool allruns = false;

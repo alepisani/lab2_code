@@ -11,10 +11,11 @@
 #include <TStyle.h>
 #include <TLegend.h>
 #include <TF1.h>
+#include <TLine.h>
 
 using namespace std;
 
-int biasVoltage = 210;
+int biasVoltage = 120;
 int Run = 4;
 string Prod = "FBK";
 string fluence = "New";
@@ -50,9 +51,9 @@ void carica_sigma()
 
     double R_ampli = 4.7; // kOhm
 
-    int Nbins_carica = 500;
+    int Nbins_carica = 200;
     double binmin_carica = 0;
-    double binmax_carica = 300;
+    double binmax_carica = 150;
 
     int Nbins_sigma_20 = 200;
     double binmin_sigma_20 = 0;
@@ -260,7 +261,7 @@ void carica_sigma()
         if (rms_prob < 0.05) cout << "Fit RMS del segnale fallito" << endl;
         if (dvdt_prob < 0.05) cout << "Fit slew rate fallito" << endl;
         cout << "==================================================" << endl << endl;
-        string outputName = "Risultati/Failed/" + Prod + "_Run" + to_string(Run) + "_" + to_string(biasVoltage) + "V_" + fluence + "VALORI_MANCANTI.txt";
+        string outputName = "Res_copy/Failed/" + Prod + "_Run" + to_string(Run) + "_" + to_string(biasVoltage) + "V_" + fluence + "VALORI_MANCANTI.txt";
         ofstream outputFile(outputName.c_str());
         outputFile << "Fit falliti" << endl;
         outputFile.close();
@@ -277,7 +278,7 @@ void carica_sigma()
             if (dvdt_prob < 0.05) cout << "Fit slew rate FORCED" << endl;
             cout << "==================================================" << endl << endl;
         }
-        string outputName = "Risultati/" + Prod + "_Run" + to_string(Run) + "_" + to_string(biasVoltage) + "V_" + fluence + ".txt";
+        string outputName = "Res_copy/" + Prod + "_Run" + to_string(Run) + "_" + to_string(biasVoltage) + "V_" + fluence + ".txt";
         ofstream outputFile(outputName.c_str());
         outputFile << "Voltage " << biasVoltage << endl;
         outputFile << "Fluence " << fluence_value << endl;
@@ -326,6 +327,10 @@ void carica_sigma()
 
         outputFile.close();
     }
+
+    TCanvas *c67 = new TCanvas("c67", "Carica raccolta", 900, 800);
+    gStyle->SetOptStat(0);
+    h_carica->Draw();
 
 }
 

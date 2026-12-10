@@ -179,17 +179,79 @@ void rivelatore()
     TCanvas *c1 = new TCanvas("c1","c1",1200,800);
     TGraphErrors *gCharge = new TGraphErrors(Vbias.size(), &Vbias[0], &Charge[0], nullptr, &ChargeErr[0]);
     gCharge->SetName("gCharge");
-    gCharge->SetTitle(Form("Charge vs Vbias #left(#Phi = %s n_{eq}/cm^{2}#right);Vbias [V];Charge [fC]", fluenceprint.c_str()));
+    gCharge->SetTitle(Form("\\text{Carica vs V}_\\text{bias};#left|\\text{V}_\\text{bias}#right|\\text{ [V]};Carica [fC]"));
     gCharge->SetMarkerStyle(20);
     gCharge->SetMarkerColor(kBlack);
     gCharge->SetLineColor(kBlack);
     gCharge->Draw("AP");
 
+
+    TLegend *leg = new TLegend(0.1,0.75,0.4,0.9);
+    leg->SetTextSize(0.03);
+
+
     TF1 *fCharge = new TF1("fCharge","pol1 + exp([2]+[3]*x) ",Vbias.front()*0.9,Vbias.back()*1.1);
+    fCharge->SetParLimits(1,0.,100.);
+    fCharge->SetParameter(1,0.001);
+    fCharge->SetParLimits(3,0.,100.);
+    fCharge->SetParameter(3,0.001);
     fCharge->SetLineWidth(2);
     fCharge->SetLineColor(kBlue);
     gCharge->Fit(fCharge,"R");
+    leg->AddEntry(fCharge,Form("Fit Q(V)"),"l");
 
+
+    TF1 *fChargeExp = new TF1("fChargeExp","exp([0]+[1]*x) ",Vbias.front()*0.9,Vbias.back()*1.1);
+    fChargeExp->SetLineWidth(2);
+    fChargeExp->SetLineColor(kRed);
+    fChargeExp->SetLineStyle(2);
+    fChargeExp->SetParameters(fCharge->GetParameter(2),fCharge->GetParameter(3));
+    fChargeExp->Draw("SAME");
+    leg->AddEntry(fChargeExp,Form("Contributo esponenziale"),"l");
+
+    TF1 *fChargePol = new TF1("fChargePol","pol1",Vbias.front()*0.9,Vbias.back()*1.1);
+    fChargePol->SetLineWidth(2);
+    fChargePol->SetLineColor(kGreen+2);
+    fChargePol->SetLineStyle(2);
+    fChargePol->SetParameters(fCharge->GetParameter(0),fCharge->GetParameter(1));
+    fChargePol->Draw("SAME");
+    leg->AddEntry(fChargePol,Form("Contributo lineare"),"l");
+    leg->Draw("SAME");
+
+    gCharge->GetYaxis()->SetRangeUser(0., Charge.back()*1.2);
+
+    c1->SaveAs(Form("curveqv/%s_Run%d_%s.tex", Prod.c_str(), Run, fluence.c_str()));
+
+
+    ofstream txtout(Form("curveqv/%s_Run%d_%s.txt", Prod.c_str(), Run, fluence.c_str()));
+
+    cout << "\\hline" << endl;
+    cout << "Produttore & " << Prod << "\\\\\n";
+    cout << "Run & " << Run << "\\\\\n";
+    cout << "Fluenza [$\\text{n}_\\text{eq}$/$\\unit{\\cm^2}$] & $" << fluenceprint << "$\\\\\n";
+    cout << "\\hline" << endl;
+    cout << "$p_0$ [fC] & $" << fCharge->GetParameter(0) << " \\pm " << fCharge->GetParError(0) << "$\\\\\n";
+    cout << "$p_1$ [fC/V] & $" << fCharge->GetParameter(1) << " \\pm " << fCharge->GetParError(1) << "$\\\\\n";
+    cout << "$p_2$ [$\\ln\\left(\\text{fC}\\right)$] & $" << fCharge->GetParameter(2) << " \\pm " << fCharge->GetParError(2) << "$\\\\\n";
+    cout << "$p_3$ [$\\ln\\left(\\text{fC/V}\\right)$] & $" << fCharge->GetParameter(3) << " \\pm " << fCharge->GetParError(3) << "$\\\\\n";
+    cout << "\\hline" << endl;
+    cout << "P-value & $" << fCharge->GetProb() << "$\\\\\n";
+    cout << "\\hline" << endl;
+
+    txtout << "\\hline" << endl;
+    txtout << "Produttore & " << Prod << "\\\\\n";
+    txtout << "Run & " << Run << "\\\\\n";
+    txtout << "Fluenza [$\\text{n}_\\text{eq}$/$\\unit{\\cm^2}$] & $" << fluenceprint << "$\\\\\n";
+    txtout << "\\hline" << endl;
+    txtout << "$p_0$ [fC] & $" << fCharge->GetParameter(0) << " \\pm " << fCharge->GetParError(0) << "$\\\\\n";
+    txtout << "$p_1$ [fC/V] & $" << fCharge->GetParameter(1) << " \\pm " << fCharge->GetParError(1) << "$\\\\\n";
+    txtout << "$p_2$ [$\\ln\\left(\\text{fC}\\right)$] & $" << fCharge->GetParameter(2) << " \\pm " << fCharge->GetParError(2) << "$\\\\\n";
+    txtout << "$p_3$ [$\\ln\\left(\\text{fC/V}\\right)$] & $" << fCharge->GetParameter(3) << " \\pm " << fCharge->GetParError(3) << "$\\\\\n";
+    txtout << "\\hline" << endl;
+    txtout << "P-value & $" << fCharge->GetProb() << "$\\\\\n";
+    txtout << "\\hline" << endl;
+
+/*
     double V8 = fCharge->GetX(8.,Vbias.front()*0.9,Vbias.back()*1.1);
     double V15 = fCharge->GetX(15.,Vbias.front()*0.9,Vbias.back()*1.1);
     double qOp, Vop;
@@ -208,7 +270,8 @@ void rivelatore()
         qOp = 8.;
         Vop = V8;
     }  
-    
+ 
+
     TGraph *gVop = new TGraph(1, &Vop, &qOp);
     gVop->SetName("gVop");
     gVop->SetMarkerStyle(29);
@@ -278,4 +341,5 @@ void rivelatore()
     OutputFile.WriteTObject(gSigmaLandau70);
 
     //Invertire per trovare Vop
+*/
 }

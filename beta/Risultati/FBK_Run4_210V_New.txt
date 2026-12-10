@@ -1,6 +1,6 @@
 Voltage 210
 Fluence 0
-ChargeMPV 36.682
+ChargeMPV 32.682
 ChargeWidth 2.0624
 ChargeProb 0.531866
 Sigma20 0.0328351

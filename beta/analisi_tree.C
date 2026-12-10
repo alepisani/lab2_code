@@ -20,18 +20,18 @@ using namespace std;
 
 void analisi_tree()
 {
-    double pmax_thr = 10;
+    double pmax_thr = 20;
 
 
     gStyle->SetOptStat(0);
-    int biasVoltage = 575;
+    int biasVoltage = 300;
     int Nsigma = 3;
 
     int nBins_pmax = 801;
     double binmax_pmax = 200.5;
 
-    string inputFolder = "FBK/Run12_PRE_LF-FBK_QC-TS_W16_S9_LGAD-B_15e15/";
-    string inputName   = "stats_Sr_Run12_Ch0-" + to_string(biasVoltage) + "V_trig2750V.root";
+    string inputFolder = "HPK/Batch2/Run9_PRE_HPK_QC-TS_W83_S4_LGAD-B_1e15/";
+    string inputName   = "stats_Sr_Run9_Ch0-" + to_string(biasVoltage) + "V_trig2750V.root";
 
     TFile *inputFile = new TFile(("Misure/" + inputFolder + inputName).c_str(), "READ");
     TTree *tree = (TTree*)inputFile->Get("Analysis");
@@ -45,8 +45,8 @@ void analisi_tree()
     tree->SetBranchAddress("rms", &tree_rms);
     tree->SetBranchAddress("cfd", &tree_cfd);
 
-    TH1F *h_pmax = new TH1F("h_pmax", "Distribuzione dell'ampiezza massima;Ampiezza [mV];Conteggi", nBins_pmax, -0.5, binmax_pmax);
-    TH1F *h_tmax = new TH1F("h_tmax", "Tempo del massimo del segnale;t_{max} [ns];Conteggi", 101, -1, 4);
+    TH1F *h_pmax = new TH1F("h_pmax", "Ampiezza massima del segnale;Ampiezza [mV];Conteggi", nBins_pmax, -0.5, binmax_pmax);
+    TH1F *h_tmax = new TH1F("h_tmax", "Istante del massimo del segnale;t_{max} [ns];Conteggi", 101, -1, 4);
 
     vector<float> pmax, tmax, area_new, dvdt, cfd20_DUT, cfd70_DUT, cfd80_DUT, cfd20_MCP, rms;
 
@@ -66,28 +66,28 @@ void analisi_tree()
         cfd20_MCP.push_back((*tree_cfd)[1][1]);
     }
 
-    TCanvas *c1 = new TCanvas("c1", "Peak Amplitude Distribution", 800, 1200);
+    TCanvas *c1 = new TCanvas("c1", "Peak Amplitude Distribution", 1800, 600);
     TLegend *leg = new TLegend(0.6, 0.7, 0.9, 0.9);
-    c1->Divide(1, 2);
+    c1->Divide(2, 1);
     c1->cd(1);
     leg->AddEntry(h_pmax, "Scartati (tmax)", "f");
     h_pmax->Draw();
     gPad->SetLogy();
     h_pmax->SetLineColor(kRed);
-    h_pmax->SetLineWidth(2);
+    h_pmax->SetLineWidth(1);
     h_pmax->SetFillColor(kRed);
     c1->cd(2);
     h_tmax->SetLineColor(kRed);
-    h_tmax->SetLineWidth(2);
+    h_tmax->SetLineWidth(1);
     h_tmax->SetFillColor(kRed);
     h_tmax->Draw();
 
-    TF1 *fit_tmax = new TF1("fit_tmax", "gaus(0)+pol0(3)", 0, 2.2);
+    TF1 *fit_tmax = new TF1("fit_tmax", "gaus(0)+pol0(3)", 0.5, 2.7);
     fit_tmax->SetParameters(300,1.3,0.1,40);
     fit_tmax->SetParLimits(2, 0, 100);
     fit_tmax->SetNpx(400);
     fit_tmax->SetLineColor(kBlack);
-    fit_tmax->SetLineWidth(3);
+    fit_tmax->SetLineWidth(1);
     c1->cd(2);
     h_tmax->Fit(fit_tmax, "RQ");
     cout << "Norm: " << fit_tmax->GetParameter(0) << endl;
@@ -113,24 +113,24 @@ void analisi_tree()
             rms_tclean.push_back(rms[i]);
         }
     }
-    TH1F *h_pmax_tclean = new TH1F("h_pmax_tclean", "Distribuzione dell'ampiezza massima;Ampiezza [mV];Conteggi", nBins_pmax, -0.5, binmax_pmax);
+    TH1F *h_pmax_tclean = new TH1F("h_pmax_tclean", "Ampiezza massima del segnale;Ampiezza [mV];Conteggi", nBins_pmax, -0.5, binmax_pmax);
     for(int i=0; i<pmax_tclean.size(); i++)
         h_pmax_tclean->Fill(pmax_tclean[i]);
     c1->cd(1);
     leg->AddEntry(h_pmax_tclean, "Scartati (pmax)", "f");
     h_pmax_tclean->SetLineColor(kAzure+7);
-    h_pmax_tclean->SetLineWidth(2);
+    h_pmax_tclean->SetLineWidth(1);
     h_pmax_tclean->SetFillColor(kAzure+7);
     h_pmax_tclean->Draw("SAME");
     leg->Draw();
     leg->SetTextSize(0.05);
 
-    TH1F *h_tmax_tclean = new TH1F("h_tmax_tclean", "Tempo del massimo del segnale;t_{max} [ns];Conteggi", 101, -1, 4);
+    TH1F *h_tmax_tclean = new TH1F("h_tmax_tclean", "Istante del massimo del segnale;t_{max} [ns];Conteggi", 101, -1, 4);
     for(int i=0; i<tmax_tclean.size(); i++)
         h_tmax_tclean->Fill(tmax_tclean[i]);
     c1->cd(2);
     h_tmax_tclean->SetLineColor(kAzure+7);
-    h_tmax_tclean->SetLineWidth(2);
+    h_tmax_tclean->SetLineWidth(1);
     h_tmax_tclean->SetFillColor(kAzure+7);
     h_tmax_tclean->Draw("SAME");
 
@@ -156,18 +156,18 @@ void analisi_tree()
     c1->cd(1);
     leg->AddEntry(h_pmax_clean, "Dati finali", "f");
     h_pmax_clean->SetLineColor(kGreen+2);
-    h_pmax_clean->SetLineWidth(2);
+    h_pmax_clean->SetLineWidth(1);
     h_pmax_clean->SetFillColor(kGreen+2);
     h_pmax_clean->Draw("SAME");
+    leg->SetTextSize(0.03);
     leg->Draw();
-    leg->SetTextSize(0.05);
 
-    TH1F *h_tmax_clean = new TH1F("h_tmax_clean", "Tempo del massimo del segnale;t_{max} [ns];Conteggi", 101, -1, 4);
+    TH1F *h_tmax_clean = new TH1F("h_tmax_clean", "Istante del massimo del segnale;t_{max} [ns];Conteggi", 101, -1, 4);
     for(int i=0; i<tmax_clean.size(); i++)
         h_tmax_clean->Fill(tmax_clean[i]);
     c1->cd(2);
     h_tmax_clean->SetLineColor(kGreen+2);
-    h_tmax_clean->SetLineWidth(2);
+    h_tmax_clean->SetLineWidth(1);
     h_tmax_clean->SetFillColor(kGreen+2);
     h_tmax_clean->Draw("SAME");
 

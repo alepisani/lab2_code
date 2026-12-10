@@ -1,0 +1,12 @@
+\hline
+Produttore & FBK\\
+Run & 8\\
+Fluenza [$\text{n}_\text{eq}$/$\unit{\cm^2}$] & $1e15$\\
+\hline
+$p_0$ [fC] & $0.644148 \pm 1.17981$\\
+$p_1$ [fC/V] & $7.47608e-07 \pm 0.0450931$\\
+$p_2$ [$\ln\left(\text{fC}\right)$] & $-1.82515 \pm 0.782167$\\
+$p_3$ [$\ln\left(\text{fC/V}\right)$] & $0.00864415 \pm 0.00128661$\\
+\hline
+P-value & $0.998508$\\
+\hline

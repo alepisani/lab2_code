@@ -14,10 +14,10 @@ using namespace std;
 
 void analisi_tree_RMS()
 {
-    int biasVoltage = 200;
+    int biasVoltage = 240;
 
-    string inputFolder = "HPK/Batch2/Run3_PRE_HPK_QC-TS_W81_S2_LGAD-B/";
-    string inputName   = "stats_Sr_Run3_Ch0-" + to_string(biasVoltage) + "V_trig2750V.root";
+    string inputFolder = "FBK/Run4_PRE_LF-FBK_QC-TS_W16_S52_LGAD-B/";
+    string inputName   = "stats_Sr_Run4_Ch0-" + to_string(biasVoltage) + "V_trig2750V.root";
 
 
     TFile *inputFile2 = new TFile(("Misure_temp/" + inputFolder + inputName).c_str(), "READ");
