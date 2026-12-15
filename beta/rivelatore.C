@@ -24,9 +24,9 @@ void rivelatore()
     vector<double> Vbias;
     vector<string> Vbias_str;
     
-    string fluence = "15e15";
-    string Prod = "HPK";
-    int Run = 19;
+    string fluence = "New";
+    string Prod = "FBK";
+    int Run = 4;
 
     if(Prod == "FBK")
     {
@@ -222,9 +222,6 @@ void rivelatore()
 
     c1->SaveAs(Form("curveqv/%s_Run%d_%s.tex", Prod.c_str(), Run, fluence.c_str()));
 
-
-    ofstream txtout(Form("curveqv/%s_Run%d_%s.txt", Prod.c_str(), Run, fluence.c_str()));
-
     cout << "\\hline" << endl;
     cout << "Produttore & " << Prod << "\\\\\n";
     cout << "Run & " << Run << "\\\\\n";
@@ -238,20 +235,6 @@ void rivelatore()
     cout << "P-value & $" << fCharge->GetProb() << "$\\\\\n";
     cout << "\\hline" << endl;
 
-    txtout << "\\hline" << endl;
-    txtout << "Produttore & " << Prod << "\\\\\n";
-    txtout << "Run & " << Run << "\\\\\n";
-    txtout << "Fluenza [$\\text{n}_\\text{eq}$/$\\unit{\\cm^2}$] & $" << fluenceprint << "$\\\\\n";
-    txtout << "\\hline" << endl;
-    txtout << "$p_0$ [fC] & $" << fCharge->GetParameter(0) << " \\pm " << fCharge->GetParError(0) << "$\\\\\n";
-    txtout << "$p_1$ [fC/V] & $" << fCharge->GetParameter(1) << " \\pm " << fCharge->GetParError(1) << "$\\\\\n";
-    txtout << "$p_2$ [$\\ln\\left(\\text{fC}\\right)$] & $" << fCharge->GetParameter(2) << " \\pm " << fCharge->GetParError(2) << "$\\\\\n";
-    txtout << "$p_3$ [$\\ln\\left(\\text{fC/V}\\right)$] & $" << fCharge->GetParameter(3) << " \\pm " << fCharge->GetParError(3) << "$\\\\\n";
-    txtout << "\\hline" << endl;
-    txtout << "P-value & $" << fCharge->GetProb() << "$\\\\\n";
-    txtout << "\\hline" << endl;
-
-/*
     double V8 = fCharge->GetX(8.,Vbias.front()*0.9,Vbias.back()*1.1);
     double V15 = fCharge->GetX(15.,Vbias.front()*0.9,Vbias.back()*1.1);
     double qOp, Vop;
@@ -328,18 +311,4 @@ void rivelatore()
     gSigmaLandau70->SetLineColor(kBlack);
     gSigmaLandau70->Draw("AP");
 
-    string outfilename = "Risultati/" + Prod + "_Run" + to_string(Run) + "_" + fluence;
-    TFile OutputFile(Form("%s.root", outfilename.c_str()), "RECREATE");
-
-    OutputFile.WriteTObject(gCharge);
-    OutputFile.WriteTObject(fCharge);
-    OutputFile.WriteTObject(gVop);
-    OutputFile.WriteTObject(gSigma20DUT);
-    OutputFile.WriteTObject(gSigma70DUT);
-    OutputFile.WriteTObject(gSigmaJitter);
-    OutputFile.WriteTObject(gSigmaLandau20);
-    OutputFile.WriteTObject(gSigmaLandau70);
-
-    //Invertire per trovare Vop
-*/
 }

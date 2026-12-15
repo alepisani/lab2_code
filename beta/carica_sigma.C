@@ -15,10 +15,10 @@
 
 using namespace std;
 
-int biasVoltage = 120;
-int Run = 4;
+int biasVoltage = 600;
+int Run = 8;
 string Prod = "FBK";
-string fluence = "New";
+string fluence = "1e15";
 
 bool force_fit = true;
 
@@ -33,7 +33,7 @@ void carica_sigma()
 
     string inputFolder;
     if(Prod == "FBK")
-        inputFolder = Prod + "/Run" + to_string(Run) + "_PRE_LF-FBK_QC-TS_W16_S52_LGAD-B" + suffix + "/";
+        inputFolder = Prod + "/Run" + to_string(Run) + "_PRE_LF-FBK_QC-TS_W18_S2_LGAD-B" + suffix + "/";
     else
         inputFolder = Prod + "/Batch2/Run" + to_string(Run) + "_PRE_HPK_QC-TS_W82_S2_LGAD-B" + suffix + "/";
 
@@ -55,7 +55,7 @@ void carica_sigma()
     double binmin_carica = 0;
     double binmax_carica = 150;
 
-    int Nbins_sigma_20 = 200;
+    int Nbins_sigma_20 = 300;
     double binmin_sigma_20 = 0;
     double binmax_sigma_20 = 2;
 
@@ -139,6 +139,7 @@ void carica_sigma()
     TF1 *fit_sigma_20 = new TF1("fit_sigma_20", "gaus", xmin_sigma_20, xmax_sigma_20);
     fit_sigma_20->SetParameters(norm_guess, mean_guess, sigma_guess);
     fit_sigma_20->SetLineColor(kRed);
+    fit_sigma_20->SetNpx(800);
     fit_sigma_20->SetLineWidth(2);
     h_sigma_20->Fit(fit_sigma_20, "RQ");
     fit_sigma_20->Draw("same");
@@ -328,9 +329,12 @@ void carica_sigma()
         outputFile.close();
     }
 
-    TCanvas *c67 = new TCanvas("c67", "Carica raccolta", 900, 800);
+    TCanvas *c67 = new TCanvas("c67", "Carica raccolta", 900, 600);
     gStyle->SetOptStat(0);
-    h_carica->Draw();
+    h_sigma_20->GetXaxis()->SetTitle("#Delta_{T} [ns]");
+    h_sigma_20->SetTitle("Risoluzione temporale del sistema DUT+MCP");
+    h_sigma_20->Draw();
+    h_sigma_20->GetXaxis()->SetRangeUser(0.5, 1.2);
 
 }
 
