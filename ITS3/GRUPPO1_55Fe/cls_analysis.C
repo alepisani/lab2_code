@@ -14,6 +14,8 @@
 #include <cmath>
 #include <TProfile.h>
 #include <TPad.h>
+#include <TBox.h>
+#include <iomanip>
 
 using namespace std;
 
@@ -29,7 +31,7 @@ const int    EXT_PX[NEXT] = {0, 1, 2, 3, 4, 7, 8, 11, 12, 13, 14, 15};
 const double NOHIT = -999.;     // baseline = NOHIT -> pixel spento
 const char  *DATAFILE = "data2.root";
 const double SEG_MAX = 300.;    // range istogrammi di "segnale" dei pixel esterni [ADC]
-double       SEG_THR = 8.;     // soglia sul segnale dei pixel esterni [ADC]: si usa solo segnale > SEG_THR
+double       SEG_THR = 5.;     // soglia sul segnale dei pixel esterni [ADC]: si usa solo segnale > SEG_THR
 double       SEG_MIN_PLOT = 10.;   // limite inferiore asse x dei segnali esterni
 double       SEG_MAX_PLOT = 100.;  // limite superiore asse x dei segnali esterni
 
@@ -822,6 +824,249 @@ void PlotEvent3D(Long64_t ev = -1) {
 }
 
 // =====================================================================
+// ANALISI 9: correlazione seed -> secondo pixel, per intervallo di cluster size
+//   csMin, csMax: si usano gli eventi con csMin <= cluster size <= csMax
+//   (csMin >= 2, csMax = 99 significa "nessun limite superiore")
+//   centralOnly = true  -> cluster size contata sui soli 4 pixel centrali
+//   centralOnly = false -> cluster size contata su tutti i 16 pixel
+// =====================================================================
+void PlotSecondPixel(bool centralOnly = false, int csMin = 2, int csMax = 7) {
+    if (!LoadData()) return;
+    if (csMin < 2) csMin = 2;
+
+    // etichette per titoli e nomi file
+    TString csTitle, csTag;
+    if (csMax >= 99 && csMin == 2) { csTitle = "cluster size > 1";           csTag = "all"; }
+    else if (csMax >= 99)          { csTitle = Form("cluster size >= %d", csMin); csTag = Form("cls%dplus", csMin); }
+    else if (csMin == csMax)       { csTitle = Form("cluster size = %d", csMin);  csTag = Form("cls%d", csMin); }
+    else                           { csTitle = Form("cluster size %d-%d", csMin, csMax); csTag = Form("cls%d_%d", csMin, csMax); }
+    TString modeTag = centralOnly ? "cen" : "16px";
+    TString uid = Form("%s_%s", modeTag.Data(), csTag.Data());
+
+    TH2D    *h[NCEN];
+    double   sumSeed[NCEN] = {0, 0, 0, 0};
+    long     nSel[NCEN]    = {0, 0, 0, 0};
+    double   sumLit[NCEN][NPIX] = {};
+    long     nLit[NCEN][NPIX]   = {};
+
+    for (int s = 0; s < NCEN; s++) {
+        h[s] = new TH2D(Form("h_second_seed%d_%s", CEN_PX[s], uid.Data()),
+                        Form("Seed = pixel %d;Colonna;Riga", CEN_PX[s]), 4, 0, 4, 4, 0, 4);
+        h[s]->SetDirectory(nullptr);
+    }
+
+    for (Long64_t ev = 0; ev < d.nEv; ev++) {
+        std::vector<std::pair<double,int>> hits;
+        for (int i = 0; i < NPIX; i++) {
+            if (!d.px[i].Valid()) continue;
+            if (centralOnly && !d.px[i].central) continue;
+            bool hit = d.px[i].central ? d.px[i].IsOn(ev) : d.px[i].Fired(ev);
+            if (hit) hits.push_back({d.px[i].Value(ev), i});
+        }
+        int cs = (int)hits.size();
+        if (cs < csMin || cs > csMax) continue;              // selezione sul cluster size
+
+        std::sort(hits.begin(), hits.end(),
+                  [](const std::pair<double,int>&a, const std::pair<double,int>&b){ return a.first > b.first; });
+
+        int seed   = hits[0].second;
+        int second = hits[1].second;
+        int s      = CenIndex(seed);
+        if (s < 0) continue;                                 // seed esterno: non analizzato
+
+        nSel[s]++;
+        sumSeed[s] += hits[0].first;
+        h[s]->Fill(second % 4 + 0.5, 3 - second / 4 + 0.5);
+
+        for (auto &hp : hits) {
+            sumLit[s][hp.second] += hp.first;
+            nLit[s][hp.second]++;
+        }
+    }
+
+    // ---- canvas 2x2 ----
+    gStyle->SetOptStat(0);
+    TCanvas *c = new TCanvas(Form("c_second_%s", uid.Data()),
+                             Form("Secondo pixel piu' alto (%s)", csTitle.Data()), 1400, 1200);
+    c->Divide(2, 2);
+    for (int s = 0; s < NCEN; s++) {
+        c->cd(s + 1);
+        gPad->SetRightMargin(0.15);
+        double mean = nSel[s] > 0 ? sumSeed[s] / nSel[s] : 0.;
+        h[s]->SetTitle(Form("Seed = pixel %d, %s (N = %ld, <seed> = %.1f);Colonna;Riga",
+                            CEN_PX[s], csTitle.Data(), nSel[s], mean));
+        h[s]->GetXaxis()->SetNdivisions(4);
+        h[s]->GetYaxis()->SetNdivisions(4);
+        h[s]->GetXaxis()->SetLabelSize(0);
+        h[s]->GetYaxis()->SetLabelSize(0);
+        h[s]->SetMinimum(0);
+        h[s]->SetMarkerSize(1.4);
+        h[s]->Draw("COLZ TEXT");
+
+        for (int i = 0; i < NPIX; i++) {
+            double x = i % 4 + 0.5, y = 3 - i / 4 + 0.5;
+
+            TLatex *lab = new TLatex(x, y + 0.34, Form("Px %d", i));
+            lab->SetTextAlign(22);
+            lab->SetTextSize(0.028);
+            lab->Draw();
+
+            if (nLit[s][i] > 0) {
+                double m = sumLit[s][i] / nLit[s][i];
+                TLatex *tm = new TLatex(x, y - 0.3,
+                    Form("#splitline{<S> = %.1f}{(n = %ld)}", m, nLit[s][i]));
+                tm->SetTextAlign(22);
+                tm->SetTextSize(0.024);
+                tm->SetTextColor(kBlue + 2);
+                tm->Draw();
+            }
+        }
+        int p = CEN_PX[s];
+        TBox *b = new TBox(p % 4 + 0.03, 3 - p / 4 + 0.03, p % 4 + 0.97, 3 - p / 4 + 0.97);
+        b->SetFillStyle(0);
+        b->SetLineColor(kRed);
+        b->SetLineWidth(3);
+        b->Draw();
+    }
+    c->Modified();
+    c->Update();
+    c->SaveAs(Form("plots/secondo_pixel_%s.pdf", uid.Data()));
+    c->SaveAs(Form("plots/secondo_pixel_%s.tex", uid.Data()));
+}
+
+// =====================================================================
+// Tutti i plot: prima tutti gli eventi con cluster size > 1,
+// poi uno per ogni cluster size (2, 3, 4 e, sui 16 pixel, anche >= 5)
+// =====================================================================
+void PlotSecondPixelBySize(bool centralOnly = false) {
+    PlotSecondPixel(centralOnly, 2, 8);      // tutti, cluster size > 1
+    //PlotSecondPixel(centralOnly, 2, 2);       // solo cluster size = 2
+    //PlotSecondPixel(centralOnly, 3, 3);       // solo cluster size = 3
+    //PlotSecondPixel(centralOnly, 4, 4);       // solo cluster size = 4
+    //PlotSecondPixel(centralOnly, 5, 5);       // solo cluster size = 5
+    //if (!centralOnly) PlotSecondPixel(centralOnly, 5, 8);  // cluster size >= 5 (possibile solo con i 16 pixel)
+}
+
+// =====================================================================
+// ANALISI 10: il secondo pixel col segnale piu' alto NON e' adiacente al seed
+//   adiacente = sopra, sotto, sinistra, destra (niente diagonali)
+//   seed = pixel con segnale piu' alto dell'evento (centrale o esterno)
+//   Si considerano solo gli eventi con almeno 2 pixel colpiti
+//   (centrali accesi + esterni con segnale > SEG_THR).
+//   seedCentralOnly = true -> si contano solo gli eventi con seed centrale
+// =====================================================================
+bool AreAdjacent(int a, int b) {
+    int dr = std::abs(a / 4 - b / 4);
+    int dc = std::abs(a % 4 - b % 4);
+    return (dr + dc) == 1;
+}
+
+void PlotNonAdjacent(bool seedCentralOnly = false) {
+    if (!LoadData()) return;
+
+    long nTot = 0, nAdj = 0, nNonAdj = 0, nDiag = 0, nFar = 0;
+    double nNonAdjPerSeed[NPIX] = {};
+    double nTotPerSeed[NPIX]    = {};
+
+    for (Long64_t ev = 0; ev < d.nEv; ev++) {
+        std::vector<std::pair<double,int>> hits;
+        for (int i = 0; i < NPIX; i++) {
+            if (!d.px[i].Valid()) continue;
+            bool hit = d.px[i].central ? d.px[i].IsOn(ev) : d.px[i].Fired(ev);
+            if (hit) hits.push_back({d.px[i].Value(ev), i});
+        }
+        if (hits.size() < 2) continue;                       // serve un secondo pixel
+
+        std::sort(hits.begin(), hits.end(),
+                  [](const std::pair<double,int>&a, const std::pair<double,int>&b){ return a.first > b.first; });
+
+        int seed   = hits[0].second;
+        int second = hits[1].second;
+        if (seedCentralOnly && !IsCentralPx(seed)) continue;
+
+        nTot++;
+        nTotPerSeed[seed]++;
+        if (AreAdjacent(seed, second)) { nAdj++; continue; }
+
+        nNonAdj++;
+        nNonAdjPerSeed[seed]++;
+        int dr = std::abs(seed / 4 - second / 4);
+        int dc = std::abs(seed % 4 - second % 4);
+        if (dr == 1 && dc == 1) nDiag++;                     // diagonale
+        else                    nFar++;                      // piu' lontano
+    }
+
+    std::cout << "Eventi con almeno 2 pixel colpiti" << (seedCentralOnly ? " (seed centrale)" : "")
+              << ": " << nTot << std::endl;
+    std::cout << "  secondo pixel ADIACENTE:      " << nAdj    << std::endl;
+    std::cout << "  secondo pixel NON adiacente:  " << nNonAdj
+              << "  (" << (nTot > 0 ? 100. * nNonAdj / nTot : 0.) << " %)" << std::endl;
+    std::cout << "     di cui diagonale:          " << nDiag   << std::endl;
+    std::cout << "     di cui piu' lontano:       " << nFar    << std::endl;
+
+    std::cout << "Dettaglio per pixel seed (non adiacenti / totale):" << std::endl;
+    for (int i = 0; i < NPIX; i++)
+        if (nTotPerSeed[i] > 0){
+            std::cout << "  seed " << i << ": " << nNonAdjPerSeed[i] << " / " << nTotPerSeed[i] << "    ==>     " 
+            << (nNonAdjPerSeed[i] / nTotPerSeed[i])*100 << "%" << std::endl;
+        }
+
+    //pixel map
+    for (int r = 0; r < 4; r++) {
+        for (int c = 0; c < 4; c++) {
+            std::cout << std::setw(2) << (r * 4 + c);
+            if (c < 3) std::cout << "|";
+        }
+        std::cout << std::endl;
+        if (r < 3) std::cout << "--+--+--+--" << std::endl;
+    }
+}
+
+// =====================================================================
+// ANALISI 11: segnale totale (16 pixel) per eventi con cluster size 4 e 5,
+//   due istogrammi affiancati (asse x 0-100)
+//   cluster size = centrali accesi + esterni con segnale > SEG_THR
+//   segnale totale = somma di signal (centrali) e segnale (esterni) dei pixel colpiti
+// =====================================================================
+void PlotSignalCls4and5(int nBins = 100, double xMax = 100.) {
+    if (!LoadData()) return;
+
+    const int CS_MIN = 4, CS_MAX = 5;
+    const int NCS = CS_MAX - CS_MIN + 1;
+
+    TH1D *hs[NCS];
+    for (int k = 0; k < NCS; k++) {
+        int cs = CS_MIN + k;
+        hs[k] = new TH1D(Form("h_sig_cls%d_16px", cs),
+                         Form("Segnale totale (16 pixel), cluster size = %d;Segnale totale;Conteggi", cs),
+                         nBins, 0, xMax);
+        hs[k]->SetDirectory(nullptr);
+    }
+
+    for (Long64_t ev = 0; ev < d.nEv; ev++) {
+        int    cs  = 0;
+        double tot = 0.;
+        for (int i = 0; i < NPIX; i++) {
+            if (!d.px[i].Valid()) continue;
+            bool hit = d.px[i].central ? d.px[i].IsOn(ev) : d.px[i].Fired(ev);
+            if (!hit) continue;
+            cs++;
+            tot += d.px[i].Value(ev);
+        }
+        if (cs < CS_MIN || cs > CS_MAX) continue;
+        hs[cs - CS_MIN]->Fill(tot);
+    }
+
+    TCanvas *c = new TCanvas("c_sig_cls45_pads", "Segnale totale, cluster size 4 e 5", 1200, 600);
+    c->Divide(2, 1);
+    for (int k = 0; k < NCS; k++) { c->cd(k + 1); hs[k]->Draw(); }
+    c->Modified();
+    c->Update();
+    c->SaveAs("plots/signtot_cls4_5_pads.pdf");
+    c->SaveAs("plots/signtot_cls4_5_pads.tex");
+}
+
+// =====================================================================
 // MACRO PRINCIPALE: esegue tutte le analisi con gli argomenti di default
 // (le singole funzioni si possono richiamare da ROOT anche con altri argomenti)
 // =====================================================================
@@ -843,7 +1088,8 @@ void cls_analysis() {
     bool   optDoPerClusterSz   = false;      // segnale 16pixel divisi per cluster size (dei pixel interni)
     bool   optDoOpposite       = false;      // check eventi in cui pixel interni opposti si accendono
     bool   optDoAllSignals     = false;      // segnali dei 16 pixel su tutti gli eventi
-    bool   optEventDisplay     = true;
+    bool   optEventDisplay     = true;       // event display
+    bool optDoSecondPixel = false;           // analisi sulle diagonali
     
     if (optDoMap16)        PlotMap16();
     if (optDoClusterCount) PlotClusterCount();
@@ -853,4 +1099,11 @@ void cls_analysis() {
     if (optDoOpposite)     PlotOppositePairs();
     if (optDoAllSignals)   PlotAllSignals();   // true -> asse y logaritmico
     if (optEventDisplay)   PlotEvent3D();
+    if (optDoSecondPixel)  PlotSecondPixelBySize(false);   // tutti i 16 pixel
+
+    bool optDoNonAdjacent = false;
+    if (optDoNonAdjacent) PlotNonAdjacent(false);   // true -> solo eventi con seed centrale
+    bool optDoSignalCls45 = false;
+    if (optDoSignalCls45) PlotSignalCls4and5();   // false -> overlay non normalizzato
+
 }
