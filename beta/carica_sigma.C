@@ -15,10 +15,10 @@
 
 using namespace std;
 
-int biasVoltage = 600;
-int Run = 8;
+int biasVoltage = 120;
+int Run = 5;
 string Prod = "FBK";
-string fluence = "1e15";
+string fluence = "New";
 
 bool force_fit = true;
 
@@ -33,7 +33,7 @@ void carica_sigma()
 
     string inputFolder;
     if(Prod == "FBK")
-        inputFolder = Prod + "/Run" + to_string(Run) + "_PRE_LF-FBK_QC-TS_W18_S2_LGAD-B" + suffix + "/";
+        inputFolder = Prod + "/Run" + to_string(Run) + "_PRE_LF-FBK_QC-TS_W16_S13_LGAD-B" + suffix + "/";
     else
         inputFolder = Prod + "/Batch2/Run" + to_string(Run) + "_PRE_HPK_QC-TS_W82_S2_LGAD-B" + suffix + "/";
 
@@ -63,11 +63,11 @@ void carica_sigma()
     double binmin_sigma_70 = 0;
     double binmax_sigma_70 = 2.5;
 
-    int Nbins_RMS = 200;
+    int Nbins_RMS = 170;
     double binmin_RMS = 0;
     double binmax_RMS = 9;
 
-    int Nbins_dvdt = 177;
+    int Nbins_dvdt = 107;
     double binmin_dvdt = 0;
     double binmax_dvdt = 600;
 
@@ -94,7 +94,7 @@ void carica_sigma()
 
     c1->cd(1);
     h_carica->SetLineColor(kBlue);
-    h_carica->SetLineWidth(2);
+    h_carica->SetLineWidth(1);
     h_carica->SetFillColorAlpha(kBlue, 0.3);
     h_carica->Draw();
     double mpv_guess = h_carica->GetBinCenter(h_carica->GetMaximumBin());
@@ -109,7 +109,7 @@ void carica_sigma()
     TF1 *fit_carica = new TF1("fit_carica", langaufun, xmin_carica, xmax_carica, 4);
     fit_carica->SetParameters(fwhm_guess/4., mpv_guess, area_guess, fwhm_guess/8.);
     fit_carica->SetLineColor(kRed);
-    fit_carica->SetLineWidth(2);
+    fit_carica->SetLineWidth(1);
     fit_carica->SetNpx(800);
     h_carica->Fit(fit_carica, "RQ");
     fit_carica->Draw("same");
@@ -127,7 +127,7 @@ void carica_sigma()
 
     c1->cd(3);
     h_sigma_20->SetLineColor(kBlue);
-    h_sigma_20->SetLineWidth(2);
+    h_sigma_20->SetLineWidth(1);
     h_sigma_20->SetFillColorAlpha(kBlue, 0.3);
     h_sigma_20->Draw();
     double norm_guess = Nentries * h_sigma_20->GetBinWidth(1);
@@ -140,7 +140,7 @@ void carica_sigma()
     fit_sigma_20->SetParameters(norm_guess, mean_guess, sigma_guess);
     fit_sigma_20->SetLineColor(kRed);
     fit_sigma_20->SetNpx(800);
-    fit_sigma_20->SetLineWidth(2);
+    fit_sigma_20->SetLineWidth(1);
     h_sigma_20->Fit(fit_sigma_20, "RQ");
     fit_sigma_20->Draw("same");
 
@@ -156,7 +156,7 @@ void carica_sigma()
 
     c1->cd(4);
     h_sigma_70->SetLineColor(kBlue);
-    h_sigma_70->SetLineWidth(2);
+    h_sigma_70->SetLineWidth(1);
     h_sigma_70->SetFillColorAlpha(kBlue, 0.3);
     h_sigma_70->Draw();
     norm_guess = Nentries * h_sigma_70->GetBinWidth(1);
@@ -168,7 +168,7 @@ void carica_sigma()
     TF1 *fit_sigma_70 = new TF1("fit_sigma_70", "gaus", xmin_sigma_70, xmax_sigma_70);
     fit_sigma_70->SetParameters(norm_guess, mean_guess, sigma_guess);
     fit_sigma_70->SetLineColor(kRed);
-    fit_sigma_70->SetLineWidth(2);
+    fit_sigma_70->SetLineWidth(1);
     h_sigma_70->Fit(fit_sigma_70, "RQ");
     fit_sigma_70->Draw("same");
 
@@ -184,7 +184,7 @@ void carica_sigma()
 
     c1->cd(2);
     h_RMS->SetLineColor(kBlue);
-    h_RMS->SetLineWidth(2);
+    h_RMS->SetLineWidth(1);
     h_RMS->SetFillColorAlpha(kBlue, 0.3);
     h_RMS->Draw();
     norm_guess = Nentries * h_RMS->GetBinWidth(1);
@@ -196,7 +196,7 @@ void carica_sigma()
     TF1 *fit_RMS = new TF1("fit_RMS", "gaus", xmin_RMS, xmax_RMS);
     fit_RMS->SetParameters(norm_guess, mean_guess, sigma_guess);
     fit_RMS->SetLineColor(kRed);
-    fit_RMS->SetLineWidth(2);
+    fit_RMS->SetLineWidth(1);
     h_RMS->Fit(fit_RMS, "RQ");
     fit_RMS->Draw("same");
 
@@ -213,7 +213,7 @@ void carica_sigma()
 
     TCanvas *c4 = new TCanvas("c4", "Slew rate", 900, 800);
     h_dvdt->SetLineColor(kBlue);
-    h_dvdt->SetLineWidth(2);
+    h_dvdt->SetLineWidth(1);
     h_dvdt->SetFillColorAlpha(kBlue, 0.3);
     h_dvdt->Draw();
     mpv_guess = h_dvdt->GetBinCenter(h_dvdt->GetMaximumBin());
@@ -231,7 +231,7 @@ void carica_sigma()
     //fit_dvdt->SetParLimits(3, fwhm_guess/4, fwhm_guess); // Limiti per il parametro 3 (sigma) del fit
     fit_dvdt->SetParLimits(0,0,1000);
     fit_dvdt->SetLineColor(kRed);
-    fit_dvdt->SetLineWidth(2);
+    fit_dvdt->SetLineWidth(1);
     h_dvdt->Fit(fit_dvdt, "RQ");
     fit_dvdt->Draw("same");
 
@@ -329,12 +329,22 @@ void carica_sigma()
         outputFile.close();
     }
 
-    TCanvas *c67 = new TCanvas("c67", "Carica raccolta", 900, 600);
+    TCanvas *c67 = new TCanvas("c67", "Carica raccolta", 1800, 600);
+    c67->Divide(2, 1);
     gStyle->SetOptStat(0);
-    h_sigma_20->GetXaxis()->SetTitle("#Delta_{T} [ns]");
-    h_sigma_20->SetTitle("Risoluzione temporale del sistema DUT+MCP");
-    h_sigma_20->Draw();
-    h_sigma_20->GetXaxis()->SetRangeUser(0.5, 1.2);
+
+    c67->cd(1);
+    h_RMS->GetXaxis()->SetTitle("Nrms [mV]");
+    h_RMS->GetYaxis()->SetTitle("Conteggi");
+    h_RMS->SetTitle("Distribuzione del rumore");
+    h_RMS->Draw();
+    h_RMS->GetXaxis()->SetRangeUser(0, 5);
+    
+    c67->cd(2);
+    h_dvdt->GetXaxis()->SetTitle("dV/dt [mV/ns]");
+    h_dvdt->GetYaxis()->SetTitle("Conteggi");
+    h_dvdt->SetTitle("Distribuzione dello slew rate");
+    h_dvdt->Draw();
 
 }
 
