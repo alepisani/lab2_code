@@ -1,0 +1,244 @@
+%\documentclass{standalone}
+%\usepackage{tikz}
+%\usetikzlibrary{patterns,plotmarks}
+%\begin{document}
+\begin{tikzpicture}
+\def\CheckTikzLibraryLoaded#1{ \ifcsname tikz@library@#1@loaded\endcsname \else \PackageWarning{tikz}{usetikzlibrary{#1} is missing in the preamble.} \fi }
+\CheckTikzLibraryLoaded{patterns}
+\CheckTikzLibraryLoaded{plotmarks}
+\pgfdeclareplotmark{cross} {
+\pgfpathmoveto{\pgfpoint{-0.3\pgfplotmarksize}{\pgfplotmarksize}}
+\pgfpathlineto{\pgfpoint{+0.3\pgfplotmarksize}{\pgfplotmarksize}}
+\pgfpathlineto{\pgfpoint{+0.3\pgfplotmarksize}{0.3\pgfplotmarksize}}
+\pgfpathlineto{\pgfpoint{+1\pgfplotmarksize}{0.3\pgfplotmarksize}}
+\pgfpathlineto{\pgfpoint{+1\pgfplotmarksize}{-0.3\pgfplotmarksize}}
+\pgfpathlineto{\pgfpoint{+0.3\pgfplotmarksize}{-0.3\pgfplotmarksize}}
+\pgfpathlineto{\pgfpoint{+0.3\pgfplotmarksize}{-1.\pgfplotmarksize}}
+\pgfpathlineto{\pgfpoint{-0.3\pgfplotmarksize}{-1.\pgfplotmarksize}}
+\pgfpathlineto{\pgfpoint{-0.3\pgfplotmarksize}{-0.3\pgfplotmarksize}}
+\pgfpathlineto{\pgfpoint{-1.\pgfplotmarksize}{-0.3\pgfplotmarksize}}
+\pgfpathlineto{\pgfpoint{-1.\pgfplotmarksize}{0.3\pgfplotmarksize}}
+\pgfpathlineto{\pgfpoint{-0.3\pgfplotmarksize}{0.3\pgfplotmarksize}}
+\pgfpathclose
+\pgfusepathqstroke
+}
+\pgfdeclareplotmark{cross*} {
+\pgfpathmoveto{\pgfpoint{-0.3\pgfplotmarksize}{\pgfplotmarksize}}
+\pgfpathlineto{\pgfpoint{+0.3\pgfplotmarksize}{\pgfplotmarksize}}
+\pgfpathlineto{\pgfpoint{+0.3\pgfplotmarksize}{0.3\pgfplotmarksize}}
+\pgfpathlineto{\pgfpoint{+1\pgfplotmarksize}{0.3\pgfplotmarksize}}
+\pgfpathlineto{\pgfpoint{+1\pgfplotmarksize}{-0.3\pgfplotmarksize}}
+\pgfpathlineto{\pgfpoint{+0.3\pgfplotmarksize}{-0.3\pgfplotmarksize}}
+\pgfpathlineto{\pgfpoint{+0.3\pgfplotmarksize}{-1.\pgfplotmarksize}}
+\pgfpathlineto{\pgfpoint{-0.3\pgfplotmarksize}{-1.\pgfplotmarksize}}
+\pgfpathlineto{\pgfpoint{-0.3\pgfplotmarksize}{-0.3\pgfplotmarksize}}
+\pgfpathlineto{\pgfpoint{-1.\pgfplotmarksize}{-0.3\pgfplotmarksize}}
+\pgfpathlineto{\pgfpoint{-1.\pgfplotmarksize}{0.3\pgfplotmarksize}}
+\pgfpathlineto{\pgfpoint{-0.3\pgfplotmarksize}{0.3\pgfplotmarksize}}
+\pgfpathclose
+\pgfusepathqfillstroke
+}
+\pgfdeclareplotmark{newstar} {
+\pgfpathmoveto{\pgfqpoint{0pt}{\pgfplotmarksize}}
+\pgfpathlineto{\pgfqpointpolar{44}{0.5\pgfplotmarksize}}
+\pgfpathlineto{\pgfqpointpolar{18}{\pgfplotmarksize}}
+\pgfpathlineto{\pgfqpointpolar{-20}{0.5\pgfplotmarksize}}
+\pgfpathlineto{\pgfqpointpolar{-54}{\pgfplotmarksize}}
+\pgfpathlineto{\pgfqpointpolar{-90}{0.5\pgfplotmarksize}}
+\pgfpathlineto{\pgfqpointpolar{234}{\pgfplotmarksize}}
+\pgfpathlineto{\pgfqpointpolar{198}{0.5\pgfplotmarksize}}
+\pgfpathlineto{\pgfqpointpolar{162}{\pgfplotmarksize}}
+\pgfpathlineto{\pgfqpointpolar{134}{0.5\pgfplotmarksize}}
+\pgfpathclose
+\pgfusepathqstroke
+}
+\pgfdeclareplotmark{newstar*} {
+\pgfpathmoveto{\pgfqpoint{0pt}{\pgfplotmarksize}}
+\pgfpathlineto{\pgfqpointpolar{44}{0.5\pgfplotmarksize}}
+\pgfpathlineto{\pgfqpointpolar{18}{\pgfplotmarksize}}
+\pgfpathlineto{\pgfqpointpolar{-20}{0.5\pgfplotmarksize}}
+\pgfpathlineto{\pgfqpointpolar{-54}{\pgfplotmarksize}}
+\pgfpathlineto{\pgfqpointpolar{-90}{0.5\pgfplotmarksize}}
+\pgfpathlineto{\pgfqpointpolar{234}{\pgfplotmarksize}}
+\pgfpathlineto{\pgfqpointpolar{198}{0.5\pgfplotmarksize}}
+\pgfpathlineto{\pgfqpointpolar{162}{\pgfplotmarksize}}
+\pgfpathlineto{\pgfqpointpolar{134}{0.5\pgfplotmarksize}}
+\pgfpathclose
+\pgfusepathqfillstroke
+}
+\definecolor{c}{rgb}{1,1,1};
+\draw [color=c, fill=c] (0,0) rectangle (20,12.9382);
+\draw [color=c, fill=c] (2,1.29382) rectangle (18,11.6444);
+\definecolor{c}{rgb}{0,0,0};
+\draw [c,line width=0.9] (2,1.29382) -- (2,11.6444) -- (18,11.6444) -- (18,1.29382) -- (2,1.29382);
+\draw [c,line width=0.9] (2,1.29382) -- (18,1.29382);
+\draw [c,line width=0.9] (3.33333,1.60434) -- (3.33333,1.29382);
+\draw [c,line width=0.9] (3.77778,1.44908) -- (3.77778,1.29382);
+\draw [c,line width=0.9] (4.22222,1.44908) -- (4.22222,1.29382);
+\draw [c,line width=0.9] (4.66667,1.44908) -- (4.66667,1.29382);
+\draw [c,line width=0.9] (5.11111,1.44908) -- (5.11111,1.29382);
+\draw [c,line width=0.9] (5.55556,1.60434) -- (5.55556,1.29382);
+\draw [c,line width=0.9] (6,1.44908) -- (6,1.29382);
+\draw [c,line width=0.9] (6.44444,1.44908) -- (6.44444,1.29382);
+\draw [c,line width=0.9] (6.88889,1.44908) -- (6.88889,1.29382);
+\draw [c,line width=0.9] (7.33333,1.44908) -- (7.33333,1.29382);
+\draw [c,line width=0.9] (7.77778,1.60434) -- (7.77778,1.29382);
+\draw [c,line width=0.9] (8.22222,1.44908) -- (8.22222,1.29382);
+\draw [c,line width=0.9] (8.66667,1.44908) -- (8.66667,1.29382);
+\draw [c,line width=0.9] (9.11111,1.44908) -- (9.11111,1.29382);
+\draw [c,line width=0.9] (9.55556,1.44908) -- (9.55556,1.29382);
+\draw [c,line width=0.9] (10,1.60434) -- (10,1.29382);
+\draw [c,line width=0.9] (10.4444,1.44908) -- (10.4444,1.29382);
+\draw [c,line width=0.9] (10.8889,1.44908) -- (10.8889,1.29382);
+\draw [c,line width=0.9] (11.3333,1.44908) -- (11.3333,1.29382);
+\draw [c,line width=0.9] (11.7778,1.44908) -- (11.7778,1.29382);
+\draw [c,line width=0.9] (12.2222,1.60434) -- (12.2222,1.29382);
+\draw [c,line width=0.9] (12.6667,1.44908) -- (12.6667,1.29382);
+\draw [c,line width=0.9] (13.1111,1.44908) -- (13.1111,1.29382);
+\draw [c,line width=0.9] (13.5556,1.44908) -- (13.5556,1.29382);
+\draw [c,line width=0.9] (14,1.44908) -- (14,1.29382);
+\draw [c,line width=0.9] (14.4444,1.60434) -- (14.4444,1.29382);
+\draw [c,line width=0.9] (14.8889,1.44908) -- (14.8889,1.29382);
+\draw [c,line width=0.9] (15.3333,1.44908) -- (15.3333,1.29382);
+\draw [c,line width=0.9] (15.7778,1.44908) -- (15.7778,1.29382);
+\draw [c,line width=0.9] (16.2222,1.44908) -- (16.2222,1.29382);
+\draw [c,line width=0.9] (16.6667,1.60434) -- (16.6667,1.29382);
+\draw [c,line width=0.9] (2.88889,1.44908) -- (2.88889,1.29382);
+\draw [c,line width=0.9] (2.44444,1.44908) -- (2.44444,1.29382);
+\draw [c,line width=0.9] (2,1.44908) -- (2,1.29382);
+\draw [c,line width=0.9] (17.1111,1.44908) -- (17.1111,1.29382);
+\draw [c,line width=0.9] (17.5556,1.44908) -- (17.5556,1.29382);
+\draw [c,line width=0.9] (18,1.44908) -- (18,1.29382);
+\draw [anchor=base] (3.33333,0.866862) node[scale=1.0011, color=c, rotate=0]{300};
+\draw [anchor=base] (5.55556,0.866862) node[scale=1.0011, color=c, rotate=0]{350};
+\draw [anchor=base] (7.77778,0.866862) node[scale=1.0011, color=c, rotate=0]{400};
+\draw [anchor=base] (10,0.866862) node[scale=1.0011, color=c, rotate=0]{450};
+\draw [anchor=base] (12.2222,0.866862) node[scale=1.0011, color=c, rotate=0]{500};
+\draw [anchor=base] (14.4444,0.866862) node[scale=1.0011, color=c, rotate=0]{550};
+\draw [anchor=base] (16.6667,0.866862) node[scale=1.0011, color=c, rotate=0]{600};
+\draw [anchor= east] (18,0.569282) node[scale=1.0011, color=c, rotate=0]{$\left|\text{V}_\text{bias}\right|\text{ [V]}$};
+\draw [c,line width=0.9] (2,1.29382) -- (2,11.6444);
+\draw [c,line width=0.9] (2.48,1.29382) -- (2,1.29382);
+\draw [c,line width=0.9] (2.24,1.68841) -- (2,1.68841);
+\draw [c,line width=0.9] (2.24,2.08299) -- (2,2.08299);
+\draw [c,line width=0.9] (2.24,2.47757) -- (2,2.47757);
+\draw [c,line width=0.9] (2.48,2.87215) -- (2,2.87215);
+\draw [c,line width=0.9] (2.24,3.26673) -- (2,3.26673);
+\draw [c,line width=0.9] (2.24,3.66132) -- (2,3.66132);
+\draw [c,line width=0.9] (2.24,4.0559) -- (2,4.0559);
+\draw [c,line width=0.9] (2.48,4.45048) -- (2,4.45048);
+\draw [c,line width=0.9] (2.24,4.84506) -- (2,4.84506);
+\draw [c,line width=0.9] (2.24,5.23964) -- (2,5.23964);
+\draw [c,line width=0.9] (2.24,5.63423) -- (2,5.63423);
+\draw [c,line width=0.9] (2.48,6.02881) -- (2,6.02881);
+\draw [c,line width=0.9] (2.24,6.42339) -- (2,6.42339);
+\draw [c,line width=0.9] (2.24,6.81797) -- (2,6.81797);
+\draw [c,line width=0.9] (2.24,7.21256) -- (2,7.21256);
+\draw [c,line width=0.9] (2.48,7.60714) -- (2,7.60714);
+\draw [c,line width=0.9] (2.24,8.00172) -- (2,8.00172);
+\draw [c,line width=0.9] (2.24,8.3963) -- (2,8.3963);
+\draw [c,line width=0.9] (2.24,8.79088) -- (2,8.79088);
+\draw [c,line width=0.9] (2.48,9.18547) -- (2,9.18547);
+\draw [c,line width=0.9] (2.24,9.58005) -- (2,9.58005);
+\draw [c,line width=0.9] (2.24,9.97463) -- (2,9.97463);
+\draw [c,line width=0.9] (2.24,10.3692) -- (2,10.3692);
+\draw [c,line width=0.9] (2.48,10.7638) -- (2,10.7638);
+\draw [c,line width=0.9] (2.24,11.1584) -- (2,11.1584);
+\draw [c,line width=0.9] (2.24,11.553) -- (2,11.553);
+\draw [anchor= east] (1.9,1.29382) node[scale=1.0011, color=c, rotate=0]{0};
+\draw [anchor= east] (1.9,2.87215) node[scale=1.0011, color=c, rotate=0]{2};
+\draw [anchor= east] (1.9,4.45048) node[scale=1.0011, color=c, rotate=0]{4};
+\draw [anchor= east] (1.9,6.02881) node[scale=1.0011, color=c, rotate=0]{6};
+\draw [anchor= east] (1.9,7.60714) node[scale=1.0011, color=c, rotate=0]{8};
+\draw [anchor= east] (1.9,9.18547) node[scale=1.0011, color=c, rotate=0]{10};
+\draw [anchor= east] (1.9,10.7638) node[scale=1.0011, color=c, rotate=0]{12};
+\draw [anchor= east] (0.849249,11.6444) node[scale=1.0011, color=c, rotate=90]{Carica [fC]};
+\draw (10,12.5029) node[scale=1.40896, color=c, rotate=0]{$\text{Carica vs V}_\text{bias}$};
+\foreach \P in {(3.33333,2.51484), (5.55556,2.7087), (7.77778,3.13831), (10,3.62269), (12.2222,4.54612), (13.3333,5.31622), (14.4444,6.37166), (15.5556,7.68269), (16.6667,9.91931)}{\draw[mark options={color=c,fill=c},mark size=2.402402pt, line
+ width=0.000000pt, mark=*] plot coordinates {\P};}
+\definecolor{c}{rgb}{0,0,1};
+\draw [c,line width=1.8] (2.08667,2.39686) -- (2.26,2.41203) -- (2.43333,2.4274) -- (2.60667,2.44296) -- (2.78,2.45874) -- (2.95333,2.47474) -- (3.12667,2.49098) -- (3.3,2.50747) -- (3.47333,2.52423) -- (3.64667,2.54127) -- (3.82,2.55861) --
+ (3.99333,2.57627) -- (4.16667,2.59425) -- (4.34,2.61259) -- (4.51333,2.63131) -- (4.68667,2.65042) -- (4.86,2.66995) -- (5.03333,2.68992) -- (5.20667,2.71036) -- (5.38,2.73129) -- (5.55333,2.75275) -- (5.72667,2.77476) -- (5.9,2.79736) --
+ (6.07333,2.82058) -- (6.24667,2.84446) -- (6.42,2.86903) -- (6.59333,2.89434) -- (6.76667,2.92043) -- (6.94,2.94734) -- (7.11333,2.97512) -- (7.28667,3.00383) -- (7.46,3.0335) -- (7.63333,3.06422) -- (7.80667,3.09602) -- (7.98,3.12898) --
+ (8.15333,3.16316) -- (8.32667,3.19863) -- (8.5,3.23547) -- (8.67333,3.27376) -- (8.84667,3.31359) -- (9.02,3.35503) -- (9.19333,3.39819) -- (9.36667,3.44316) -- (9.54,3.49006) -- (9.71333,3.53898) -- (9.88667,3.59005) -- (10.06,3.6434) --
+ (10.2333,3.69916) -- (10.4067,3.75746) -- (10.58,3.81846);
+\draw [c,line width=1.8] (10.58,3.81846) -- (10.7533,3.8823) -- (10.9267,3.94916) -- (11.1,4.01922) -- (11.2733,4.09264) -- (11.4467,4.16965) -- (11.62,4.25043) -- (11.7933,4.33521) -- (11.9667,4.42422) -- (12.14,4.51771) -- (12.3133,4.61593) --
+ (12.4867,4.71917) -- (12.66,4.82771) -- (12.8333,4.94187) -- (13.0067,5.06196) -- (13.18,5.18833) -- (13.3533,5.32135) -- (13.5267,5.4614) -- (13.7,5.60889) -- (13.8733,5.76425) -- (14.0467,5.92795) -- (14.22,6.10046) -- (14.3933,6.28229) --
+ (14.5667,6.47399) -- (14.74,6.67613) -- (14.9133,6.88932) -- (15.0867,7.11419) -- (15.26,7.35143) -- (15.4333,7.60176) -- (15.6067,7.86592) -- (15.78,8.14474) -- (15.9533,8.43905) -- (16.1267,8.74977) -- (16.3,9.07783) -- (16.4733,9.42425) --
+ (16.6467,9.7901) -- (16.82,10.1765) -- (16.9933,10.5846) -- (17.1667,11.0158) -- (17.34,11.4713) -- (17.4024,11.6444);
+\definecolor{c}{rgb}{0,0,0};
+\draw [c,line width=0.9] (3.33333,2.58162) -- (3.33333,2.58819);
+\draw [c,line width=0.9] (3.33333,2.44806) -- (3.33333,2.4415);
+\draw [c,line width=0.9] (3.29994,2.58819) -- (3.36672,2.58819);
+\draw [c,line width=0.9] (3.29994,2.4415) -- (3.36672,2.4415);
+\draw [c,line width=0.9] (5.55556,2.77548) -- (5.55556,2.86551);
+\draw [c,line width=0.9] (5.55556,2.64192) -- (5.55556,2.55189);
+\draw [c,line width=0.9] (5.52217,2.86551) -- (5.58894,2.86551);
+\draw [c,line width=0.9] (5.52217,2.55189) -- (5.58894,2.55189);
+\draw [c,line width=0.9] (7.77778,3.20508) -- (7.77778,3.34173);
+\draw [c,line width=0.9] (7.77778,3.07153) -- (7.77778,2.93488);
+\draw [c,line width=0.9] (7.74439,3.34173) -- (7.81117,3.34173);
+\draw [c,line width=0.9] (7.74439,2.93488) -- (7.81117,2.93488);
+\draw [c,line width=0.9] (10,3.68946) -- (10,3.90489);
+\draw [c,line width=0.9] (10,3.55591) -- (10,3.34048);
+\draw [c,line width=0.9] (9.96661,3.90489) -- (10.0334,3.90489);
+\draw [c,line width=0.9] (9.96661,3.34048) -- (10.0334,3.34048);
+\draw [c,line width=0.9] (12.2222,4.6129) -- (12.2222,4.93215);
+\draw [c,line width=0.9] (12.2222,4.47934) -- (12.2222,4.16009);
+\draw [c,line width=0.9] (12.1888,4.93215) -- (12.2556,4.93215);
+\draw [c,line width=0.9] (12.1888,4.16009) -- (12.2556,4.16009);
+\draw [c,line width=0.9] (13.3333,5.383) -- (13.3333,5.74293);
+\draw [c,line width=0.9] (13.3333,5.24944) -- (13.3333,4.88951);
+\draw [c,line width=0.9] (13.2999,5.74293) -- (13.3667,5.74293);
+\draw [c,line width=0.9] (13.2999,4.88951) -- (13.3667,4.88951);
+\draw [c,line width=0.9] (14.4444,6.43844) -- (14.4444,6.98543);
+\draw [c,line width=0.9] (14.4444,6.30488) -- (14.4444,5.75789);
+\draw [c,line width=0.9] (14.4111,6.98543) -- (14.4778,6.98543);
+\draw [c,line width=0.9] (14.4111,5.75789) -- (14.4778,5.75789);
+\draw [c,line width=0.9] (15.5556,7.74947) -- (15.5556,8.34628);
+\draw [c,line width=0.9] (15.5556,7.61591) -- (15.5556,7.0191);
+\draw [c,line width=0.9] (15.5222,8.34628) -- (15.5889,8.34628);
+\draw [c,line width=0.9] (15.5222,7.0191) -- (15.5889,7.0191);
+\draw [c,line width=0.9] (16.6667,9.98609) -- (16.6667,10.8134);
+\draw [c,line width=0.9] (16.6667,9.85253) -- (16.6667,9.02523);
+\draw [c,line width=0.9] (16.6333,10.8134) -- (16.7001,10.8134);
+\draw [c,line width=0.9] (16.6333,9.02523) -- (16.7001,9.02523);
+\definecolor{c}{rgb}{1,0,0};
+\draw [c,dash pattern=on 2.40pt off 2.40pt ,line width=1.8] (2.08667,1.35012) -- (2.26,1.35339) -- (2.43333,1.35684) -- (2.60667,1.3605) -- (2.78,1.36438) -- (2.95333,1.36847) -- (3.12667,1.37281) -- (3.3,1.37739) -- (3.47333,1.38225) --
+ (3.64667,1.38738) -- (3.82,1.39281) -- (3.99333,1.39856) -- (4.16667,1.40464) -- (4.34,1.41108) -- (4.51333,1.41789) -- (4.68667,1.42509) -- (4.86,1.43271) -- (5.03333,1.44078) -- (5.20667,1.44931) -- (5.38,1.45834) -- (5.55333,1.46789) --
+ (5.72667,1.478) -- (5.9,1.48869) -- (6.07333,1.50001) -- (6.24667,1.51198) -- (6.42,1.52465) -- (6.59333,1.53805) -- (6.76667,1.55223) -- (6.94,1.56723) -- (7.11333,1.58311) -- (7.28667,1.59991) -- (7.46,1.61768) -- (7.63333,1.63649) --
+ (7.80667,1.65638) -- (7.98,1.67743) -- (8.15333,1.69971) -- (8.32667,1.72328) -- (8.5,1.74821) -- (8.67333,1.7746) -- (8.84667,1.80252) -- (9.02,1.83205) -- (9.19333,1.86331) -- (9.36667,1.89637) -- (9.54,1.93136) -- (9.71333,1.96838) --
+ (9.88667,2.00755) -- (10.06,2.04899) -- (10.2333,2.09284) -- (10.4067,2.13923) -- (10.58,2.18832);
+\draw [c,dash pattern=on 2.40pt off 2.40pt ,line width=1.8] (10.58,2.18832) -- (10.7533,2.24026) -- (10.9267,2.29522) -- (11.1,2.35337) -- (11.2733,2.41489) -- (11.4467,2.47998) -- (11.62,2.54886) -- (11.7933,2.62173) -- (11.9667,2.69884) --
+ (12.14,2.78042) -- (12.3133,2.86674) -- (12.4867,2.95808) -- (12.66,3.05471) -- (12.8333,3.15696) -- (13.0067,3.26514) -- (13.18,3.37961) -- (13.3533,3.50072) -- (13.5267,3.62887) -- (13.7,3.76445) -- (13.8733,3.90791) -- (14.0467,4.0597) --
+ (14.22,4.2203) -- (14.3933,4.39023) -- (14.5667,4.57002) -- (14.74,4.76026) -- (14.9133,4.96154) -- (15.0867,5.17451) -- (15.26,5.39984) -- (15.4333,5.63826) -- (15.6067,5.89052) -- (15.78,6.15743) -- (15.9533,6.43984) -- (16.1267,6.73865) --
+ (16.3,7.0548) -- (16.4733,7.38932) -- (16.6467,7.74325) -- (16.82,8.11775) -- (16.9933,8.51398) -- (17.1667,8.93322) -- (17.34,9.37681) -- (17.5133,9.84615) -- (17.6867,10.3427) -- (17.86,10.8682);
+\definecolor{c}{rgb}{0,0.6,0};
+\draw [c,dash pattern=on 2.40pt off 2.40pt ,line width=1.8] (2.08667,2.34056) -- (2.26,2.35247) -- (2.43333,2.36437) -- (2.60667,2.37628) -- (2.78,2.38819) -- (2.95333,2.40009) -- (3.12667,2.412) -- (3.3,2.4239) -- (3.47333,2.43581) --
+ (3.64667,2.44772) -- (3.82,2.45962) -- (3.99333,2.47153) -- (4.16667,2.48343) -- (4.34,2.49534) -- (4.51333,2.50725) -- (4.68667,2.51915) -- (4.86,2.53106) -- (5.03333,2.54296) -- (5.20667,2.55487) -- (5.38,2.56678) -- (5.55333,2.57868) --
+ (5.72667,2.59059) -- (5.9,2.60249) -- (6.07333,2.6144) -- (6.24667,2.62631) -- (6.42,2.63821) -- (6.59333,2.65012) -- (6.76667,2.66202) -- (6.94,2.67393) -- (7.11333,2.68584) -- (7.28667,2.69774) -- (7.46,2.70965) -- (7.63333,2.72155) --
+ (7.80667,2.73346) -- (7.98,2.74536) -- (8.15333,2.75727) -- (8.32667,2.76918) -- (8.5,2.78108) -- (8.67333,2.79299) -- (8.84667,2.80489) -- (9.02,2.8168) -- (9.19333,2.82871) -- (9.36667,2.84061) -- (9.54,2.85252) -- (9.71333,2.86442) --
+ (9.88667,2.87633) -- (10.06,2.88824) -- (10.2333,2.90014) -- (10.4067,2.91205) -- (10.58,2.92395);
+\draw [c,dash pattern=on 2.40pt off 2.40pt ,line width=1.8] (10.58,2.92395) -- (10.7533,2.93586) -- (10.9267,2.94777) -- (11.1,2.95967) -- (11.2733,2.97158) -- (11.4467,2.98348) -- (11.62,2.99539) -- (11.7933,3.0073) -- (11.9667,3.0192) --
+ (12.14,3.03111) -- (12.3133,3.04301) -- (12.4867,3.05492) -- (12.66,3.06683) -- (12.8333,3.07873) -- (13.0067,3.09064) -- (13.18,3.10254) -- (13.3533,3.11445) -- (13.5267,3.12636) -- (13.7,3.13826) -- (13.8733,3.15017) -- (14.0467,3.16207) --
+ (14.22,3.17398) -- (14.3933,3.18589) -- (14.5667,3.19779) -- (14.74,3.2097) -- (14.9133,3.2216) -- (15.0867,3.23351) -- (15.26,3.24542) -- (15.4333,3.25732) -- (15.6067,3.26923) -- (15.78,3.28113) -- (15.9533,3.29304) -- (16.1267,3.30495) --
+ (16.3,3.31685) -- (16.4733,3.32876) -- (16.6467,3.34066) -- (16.82,3.35257) -- (16.9933,3.36448) -- (17.1667,3.37638) -- (17.34,3.38829) -- (17.5133,3.40019) -- (17.6867,3.4121) -- (17.86,3.424);
+\definecolor{c}{rgb}{1,1,1};
+\draw [color=c, fill=c] (2,9.70367) rectangle (8,11.6444);
+\definecolor{c}{rgb}{0,0,0};
+\draw [c,line width=0.9] (2,9.70367) -- (2,11.6444) -- (8,11.6444) -- (8,9.70367) -- (2,9.70367);
+\draw [anchor=base west] (3.5,11.1754) node[scale=0.852793, color=c, rotate=0]{Fit Q(V)};
+\definecolor{c}{rgb}{0,0,1};
+\draw [c,line width=1.8] (2.225,11.321) -- (3.275,11.321);
+\definecolor{c}{rgb}{0,0,0};
+\draw [anchor=base west] (3.5,10.5285) node[scale=0.852793, color=c, rotate=0]{Contributo esponenziale};
+\definecolor{c}{rgb}{1,0,0};
+\draw [c,dash pattern=on 2.40pt off 2.40pt ,line width=1.8] (2.225,10.674) -- (3.275,10.674);
+\definecolor{c}{rgb}{0,0,0};
+\draw [anchor=base west] (3.5,9.88157) node[scale=0.852793, color=c, rotate=0]{Contributo lineare};
+\definecolor{c}{rgb}{0,0.6,0};
+\draw [c,dash pattern=on 2.40pt off 2.40pt ,line width=1.8] (2.225,10.0271) -- (3.275,10.0271);
+\definecolor{c}{rgb}{0,0,0};
+\draw (10,12.5029) node[scale=1.40896, color=c, rotate=0]{$\text{Carica vs V}_\text{bias}$};
+\end{tikzpicture}
+%\end{document}

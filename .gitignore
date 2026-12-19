@@ -9,10 +9,13 @@
 .DS_Store
 relazione/
 data/
+rawdata/
 
 *.root
 !data.root
 !data2.root
+!CV_data.root
+!IV_data.root
 
 data.csv
 *.raw
