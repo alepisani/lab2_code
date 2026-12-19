@@ -34,15 +34,15 @@ int find_100V(const vector<double>&);
 
 void IV_analysis()
 {
-    double err_temperature = 0.5;
+    double err_temperature = 0.3;
 
     double pixel_volume = 0.13 * 0.13 * 0.003; // cm^3
 
-    int ordJ[] = {8,6,4,2,0,1,3,5,7}; //Mi dispiace
+    int ordJ[] = {8,6,4,2,0,1,3,5,7}; //Mi dispiace, non ho messo in ordine le temperature nell'altro
 
     string filename = "IV_data.root";
     string tree_names[4] = {"New", "1e14", "8e14", "15e14"};
-    string fluences[4] = {"0.0", "1e14", "8e14", "15e14"};
+    string fluences[4] = {"0", "1e14", "8e14", "15e14"};
     TFile *file = new TFile(filename.c_str(), "READ");
 
     int colors[] = {kBlack, kRed, kBlue, kGreen+2, kMagenta, kCyan+2, kOrange+7, kViolet+1, kTeal+1, kAzure+1};
@@ -119,7 +119,7 @@ void IV_analysis()
             }
 
         }
-        mg->SetTitle(Form("IV Curves for #Phi = %s n_{eq}/cm^{2}", fluences[i].c_str()));
+        mg->SetTitle(Form("IV Curves for Phi = %s neqcm2", fluences[i].c_str()));
         mg->Draw("AP");
         mg->GetXaxis()->SetTitle("V [V]");
         mg->GetYaxis()->SetTitle("I [nA]");
@@ -137,7 +137,7 @@ void IV_analysis()
         gPad->SetTopMargin(0.10);
         TGraphErrors *agr = new TGraphErrors(overT.size(), overT.data(), logIoverT2.data(), err_overT.data(), err_logIoverT2.data());
         agr->SetName(Form("Arrhenius_PiN_%s", tree_names[i].c_str()));
-        agr->SetTitle(Form("Arrhenius Plot for #Phi = %s n_{eq}/cm^{2}", fluences[i].c_str()));
+        agr->SetTitle(Form("Arrhenius Plot for Phi = %s neqcm2", fluences[i].c_str()));
         agr->SetMarkerStyle(20);
         agr->SetMarkerSize(0.5);
         agr->SetLineColor(colors[i]);
@@ -150,14 +150,14 @@ void IV_analysis()
         agr->GetXaxis()->SetLabelSize(0.04);
         agr->GetYaxis()->SetLabelSize(0.04);
         mg_arr->Add(agr);
-        legend_arr->AddEntry(agr, Form("#Phi = %s n_{eq}/cm^{2}", fluences[i].c_str()), "pl");
+        legend_arr->AddEntry(agr, Form("Phi = %s neqcm2", fluences[i].c_str()), "pl");
 
         TF1 *arr_fit = new TF1(Form("arr_fit_%s", tree_names[i].c_str()), "[0]*x + [1]", 3.3, 4.1);
         arr_fit->SetLineColor(colors[i]);
         agr->Fit(arr_fit, "RQ");
 
 
-        cout << "Fluence: " << fluences[i] << " n_{eq}/cm^{2}" << endl;
+        cout << "Fluence: " << fluences[i] << " neqcm2" << endl;
         cout << "Fit parameters: " << endl;
         cout << "Slope: " << arr_fit->GetParameter(0) << " +/- " << arr_fit->GetParError(0) << endl;
         cout << "Intercept: " << arr_fit->GetParameter(1) << " +/- " << arr_fit->GetParError(1) << endl;
@@ -188,7 +188,7 @@ void IV_analysis()
 
     TCanvas *c4 = new TCanvas("c4", "Damage factor", 1100, 600);
     TMultiGraph *mg_df = new TMultiGraph();
-    TLegend *legend_df = new TLegend(0.75, 0.7, 0.95, 0.9);
+    TLegend *legend_df = new TLegend(0.1, 0.5, 0.25, 0.9);
 
     double df_coeff[9], df_coeff_err[9];
 
@@ -233,12 +233,13 @@ void IV_analysis()
     gPad->SetTopMargin(0.10);
     mg_df->SetTitle("Damage factor for all temperatures");
     mg_df->Draw("AP");
-    mg_df->GetXaxis()->SetTitle("#Phi [n_{eq}/cm^{2}]");
+    mg_df->GetXaxis()->SetTitle("#Phi [neqcm2]");
     mg_df->GetYaxis()->SetTitle("I_{100V} [nA]");
     mg_df->GetXaxis()->SetTitleSize(0.05);
     mg_df->GetYaxis()->SetTitleSize(0.05);
     mg_df->GetXaxis()->SetLabelSize(0.04);
     mg_df->GetYaxis()->SetLabelSize(0.04);
+    legend_df->SetTextSize(0.03);
     legend_df->Draw();
 
 
@@ -274,11 +275,20 @@ void IV_analysis()
 
     cout << "Damage factor at 20 C: (" << dfT_fit->Eval(20) << " +/- " << df_20C_err << ") * 10^{-18} A/(n_{eq}*cm)" << endl;
 
+    TLegend *legend_point20C = new TLegend(0.15, 0.8, 0.3, 0.9);
+
     TGraphErrors *point20C = new TGraphErrors(1, new double[1]{20}, new double[1]{df_20C}, new double[1]{0}, new double[1]{df_20C_err});
     point20C->SetMarkerStyle(21);
     point20C->SetMarkerSize(1);
-    point20C->SetMarkerColor(kRed);
+    point20C->SetMarkerColor(kBlue);
+    point20C->SetLineColor(kBlue);
     point20C->Draw("P same");
+
+    legend_point20C->AddEntry(point20C, Form("Damage factor at 20 C: (%.2f +/- %.2f) * 10^{-18} A/(n_{eq}*cm)", df_20C, df_20C_err), "pe");
+    legend_point20C->SetTextSize(0.03);
+    legend_point20C->SetBorderSize(0);
+    legend_point20C->SetFillStyle(0);
+    legend_point20C->Draw();
    
 }
 
